@@ -1,0 +1,21 @@
+<section class="summary-cards">
+  <h2 class="summary-card-title">Live Attendance by Module</h2>
+  
+  <div *ngIf="summaries.length > 0; else noData" class="summary-cards">
+    <!-- Loop through the calculated summaries and create a card for each -->
+    <div *ngFor="let summary of summaries" class="summary-card">
+      <div>
+        <p class="summary-card-title">{{ summary.module }}</p>
+        <p class="summary-card-value">{{ summary.count }}</p>
+      </div>
+      <div><i class="fas fa-child"></i></div>
+    </div>
+  </div>
+
+  <!-- This template is shown if there are no summaries to display -->
+  <ng-template #noData>
+    <div class="summary-card">
+       <p>No attendance data available to display.</p>
+    </div>
+  </ng-template>
+</section>

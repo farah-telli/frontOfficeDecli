@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presence Management Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* A light gray background */
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .btn-active {
+            background-color: #4f46e5; /* Indigo 600 */
+            color: white;
+        }
+        .btn-inactive {
+            background-color: #e5e7eb; /* Gray 200 */
+            color: #4b5563; /* Gray 600 */
+        }
+        .table-header {
+            background-color: #f9fafb; /* Gray 50 */
+        }
+        .status-present {
+            background-color: #dcfce7; /* Green 100 */
+            color: #166534; /* Green 800 */
+        }
+        .status-absent {
+            background-color: #fee2e2; /* Red 100 */
+            color: #991b1b; /* Red 800 */
+        }
+        .status-pending {
+            background-color: #fef9c3; /* Yellow 100 */
+            color: #854d0e; /* Yellow 800 */
+        }
+        /* Modal styles */
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+        /* Spinner for loading animation */
+        .spinner {
+            border-top-color: #4f46e5;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Presence Management</h1>
+                <p class="text-gray-500 mt-1">Live dashboard for monitoring child presence.</p>
+            </div>
+            <!-- AI Summary Button -->
+            <button id="btn-generate-summary" class="bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-indigo-700 transition-colors duration-200 flex items-center">
+                <i class="fas fa-wand-magic-sparkles mr-2"></i> Generate Daily Summary
+            </button>
+        </header>
+
+        <!-- Module Attendance Summary -->
+        <section class="mb-8">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Live Attendance by Module</h2>
+            <div id="summary-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Summary cards will be dynamically inserted here -->
+            </div>
+        </section>
+
+        <!-- Filters and Controls -->
+        <div class="card p-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 items-end">
+                <!-- Date Filter -->
+                <div>
+                    <label for="date-filter" class="block text-sm font-medium text-gray-700">Date</label>
+                    <input type="date" id="date-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                </div>
+                <!-- Time Filter -->
+                <div>
+                    <label for="time-filter" class="block text-sm font-medium text-gray-700">Time</label>
+                    <input type="time" id="time-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                </div>
+                <!-- Location Filter -->
+                <div>
+                    <label for="location-filter" class="block text-sm font-medium text-gray-700">Location</label>
+                    <input type="text" id="location-filter" placeholder="e.g., Tunis Tech Kids" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                </div>
+                <!-- Module Filter -->
+                <div>
+                    <label for="module-filter" class="block text-sm font-medium text-gray-700">Module</label>
+                    <input type="text" id="module-filter" placeholder="e.g., Creative Coding" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2">
+                </div>
+                <!-- View Toggle Buttons -->
+                <div class="flex space-x-2">
+                    <button id="btn-entry" class="flex-1 font-semibold py-2 px-4 rounded-md transition-colors duration-200 btn-active">
+                        <i class="fas fa-arrow-right-to-bracket mr-2"></i>Entry List
+                    </button>
+                    <button id="btn-exit" class="flex-1 font-semibold py-2 px-4 rounded-md transition-colors duration-200 btn-inactive">
+                        <i class="fas fa-arrow-right-from-bracket mr-2"></i>Exit List
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Presence Table -->
+        <div class="card overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead id="table-head" class="table-header">
+                        <!-- Table header will be dynamically inserted here -->
+                    </thead>
+                    <tbody id="table-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Table rows will be dynamically inserted here -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="no-results" class="hidden text-center p-8 text-gray-500">
+                <i class="fas fa-search fa-2x mb-4"></i>
+                <p class="font-semibold">No records found</p>
+                <p>Try adjusting your filters.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Summary Modal -->
+    <div id="summary-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div id="modal-overlay" class="absolute inset-0 bg-gray-900 bg-opacity-60 modal-overlay"></div>
+        <div id="modal-content" class="bg-white rounded-lg shadow-2xl w-full max-w-2xl transform scale-95 modal-content">
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 class="text-xl font-semibold text-gray-800">✨ AI-Generated Daily Summary</h3>
+                <button id="modal-close-btn" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times fa-lg"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 max-h-[60vh] overflow-y-auto">
+                <!-- Loading state -->
+                <div id="modal-loading" class="text-center py-10">
+                    <div class="spinner w-12 h-12 rounded-full border-4 border-gray-200 mx-auto"></div>
+                    <p class="mt-4 text-gray-600">Generating your summary... Please wait.</p>
+                </div>
+                <!-- Content state -->
+                <div id="modal-summary-content" class="hidden prose max-w-none">
+                    <!-- AI content will be inserted here -->
+                </div>
+                 <!-- Error state -->
+                <div id="modal-error" class="hidden text-center py-10">
+                    <i class="fas fa-exclamation-triangle fa-2x text-red-500 mb-4"></i>
+                    <p class="font-semibold text-red-700">Failed to generate summary</p>
+                    <p class="text-gray-600 mt-2">Could not connect to the AI service. Please try again later.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- MOCK DATA ---
+            const mockEntryData = [
+                { id: 1, childName: 'Youssef Ben Ali', parentName: 'Ahmed Ben Ali', module: 'Creative Coding', location: 'Tunis Tech Kids', time: '2025-07-21T08:58:00', status: 'PRESENT' },
+                { id: 2, childName: 'Amina Zouari', parentName: 'Fatma Zouari', module: 'Robotics for Beginners', location: 'Sfax Future Coders', time: '2025-07-23T13:55:00', status: 'PRESENT' },
+                { id: 3, childName: 'Omar Mansour', parentName: 'Karim Mansour', module: 'Digital Art & Design', location: 'Sousse Creators Hub', time: '2025-07-25T09:59:00', status: 'PRESENT' },
+                { id: 4, childName: 'Sara Ben Ali', parentName: 'Ahmed Ben Ali', module: 'Creative Coding', location: 'Tunis Tech Kids', time: '2025-07-28T09:10:00', status: 'ABSENT' },
+                { id: 5, childName: 'Lina Khemir', parentName: 'Hedi Khemir', module: 'Robotics for Beginners', location: 'Sfax Future Coders', time: '2025-07-30T14:00:00', status: 'PENDING' },
+            ];
+
+            const mockExitData = [
+                { id: 1, childName: 'Youssef Ben Ali', pickupPerson: 'Ahmed Ben Ali (Father)', module: 'Creative Coding', location: 'Tunis Tech Kids', time: '2025-07-21T11:05:00', idVerified: true },
+                { id: 2, childName: 'Amina Zouari', pickupPerson: 'Fatma Zouari (Mother)', module: 'Robotics for Beginners', location: 'Sfax Future Coders', time: '2025-07-23T16:02:00', idVerified: true },
+                { id: 3, childName: 'Omar Mansour', pickupPerson: 'Ali Mansour (Uncle)', module: 'Digital Art & Design', location: 'Sousse Creators Hub', time: '2025-07-25T12:01:00', idVerified: false },
+            ];
+
+            // --- STATE MANAGEMENT ---
+            let activeView = 'entry';
+            let currentFilteredData = [];
+            let filters = { date: '', time: '', location: '', module: '' };
+
+            // --- DOM ELEMENTS ---
+            const btnEntry = document.getElementById('btn-entry');
+            const btnExit = document.getElementById('btn-exit');
+            const tableHead = document.getElementById('table-head');
+            const tableBody = document.getElementById('table-body');
+            const summaryCardsContainer = document.getElementById('summary-cards');
+            const noResultsDiv = document.getElementById('no-results');
+            const dateFilter = document.getElementById('date-filter');
+            const timeFilter = document.getElementById('time-filter');
+            const locationFilter = document.getElementById('location-filter');
+            const moduleFilter = document.getElementById('module-filter');
+            
+            // Modal elements
+            const summaryModal = document.getElementById('summary-modal');
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalContent = document.getElementById('modal-content');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const modalLoading = document.getElementById('modal-loading');
+            const modalSummaryContent = document.getElementById('modal-summary-content');
+            const modalError = document.getElementById('modal-error');
+            const btnGenerateSummary = document.getElementById('btn-generate-summary');
+
+
+            // --- HEADERS CONFIGURATION ---
+            const headers = {
+                entry: ['Child Name', 'Parent Name', 'Module', 'Location', 'Entry Time', 'Status'],
+                exit: ['Child Name', 'Pickup Person', 'Module', 'Location', 'Exit Time', 'ID Verified']
+            };
+
+            // --- RENDER FUNCTIONS ---
+            function renderTableHeader() {
+                const currentHeaders = headers[activeView];
+                tableHead.innerHTML = `<tr>${currentHeaders.map(h => `<th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">${h}</th>`).join('')}</tr>`;
+            }
+
+            function renderTableBody(data) {
+                currentFilteredData = data; // Store filtered data for AI summary
+                if (data.length === 0) {
+                    tableBody.innerHTML = '';
+                    noResultsDiv.classList.remove('hidden');
+                    return;
+                }
+                noResultsDiv.classList.add('hidden');
+                let rowsHtml = '';
+                if (activeView === 'entry') {
+                    rowsHtml = data.map(item => `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${item.childName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.parentName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.module}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.location}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(item.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full status-${item.status.toLowerCase()}">${item.status}</span></td>
+                        </tr>`).join('');
+                } else {
+                    rowsHtml = data.map(item => `
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${item.childName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.pickupPerson}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.module}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.location}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(item.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${item.idVerified ? 'status-present' : 'status-absent'}">${item.idVerified ? 'Verified' : 'Not Verified'}</span></td>
+                        </tr>`).join('');
+                }
+                tableBody.innerHTML = rowsHtml;
+            }
+
+            function renderSummaryCards(data) {
+                const attendanceByModule = data.reduce((acc, item) => {
+                    if (item.status === 'PRESENT') {
+                        acc[item.module] = (acc[item.module] || 0) + 1;
+                    }
+                    return acc;
+                }, {});
+                const allModules = [...new Set(mockEntryData.map(item => item.module))];
+                allModules.forEach(module => {
+                    if (!attendanceByModule[module]) attendanceByModule[module] = 0;
+                });
+                if (Object.keys(attendanceByModule).length === 0) {
+                    summaryCardsContainer.innerHTML = `<p class="text-gray-500 col-span-full">No attendance data available for the current filters.</p>`;
+                    return;
+                }
+                summaryCardsContainer.innerHTML = Object.entries(attendanceByModule).map(([module, count]) => `
+                    <div class="card p-5 flex items-center justify-between">
+                        <div><p class="text-sm font-medium text-gray-500">${module}</p><p class="text-3xl font-bold text-gray-800">${count}</p></div>
+                        <div class="text-2xl text-indigo-500"><i class="fas fa-child"></i></div>
+                    </div>`).join('');
+            }
+
+            // --- FILTERING LOGIC ---
+            function applyFilters() {
+                const data = activeView === 'entry' ? mockEntryData : mockExitData;
+                const filteredData = data.filter(item => {
+                    const itemDate = new Date(item.time);
+                    if (filters.date && itemDate.toISOString().slice(0, 10) !== filters.date) return false;
+                    if (filters.time) {
+                        const sessionStartTime = new Date(item.time);
+                        const sessionEndTime = new Date(sessionStartTime.getTime() + 2 * 60 * 60 * 1000);
+                        const filterTime = new Date(`${itemDate.toISOString().slice(0,10)}T${filters.time}`);
+                        if (filterTime < sessionStartTime || filterTime > sessionEndTime) return false;
+                    }
+                    if (filters.location && !item.location.toLowerCase().includes(filters.location.toLowerCase())) return false;
+                    if (filters.module && !item.module.toLowerCase().includes(filters.module.toLowerCase())) return false;
+                    return true;
+                });
+                renderTableBody(filteredData);
+                if (activeView === 'entry') renderSummaryCards(filteredData);
+                else renderSummaryCards([]);
+            }
+            
+            // --- EVENT LISTENERS ---
+            function switchView(view) {
+                activeView = view;
+                btnEntry.classList.toggle('btn-active', view === 'entry');
+                btnEntry.classList.toggle('btn-inactive', view !== 'entry');
+                btnExit.classList.toggle('btn-active', view === 'exit');
+                btnExit.classList.toggle('btn-inactive', view !== 'exit');
+                renderTableHeader();
+                applyFilters();
+            }
+
+            btnEntry.addEventListener('click', () => switchView('entry'));
+            btnExit.addEventListener('click', () => switchView('exit'));
+            [dateFilter, timeFilter].forEach(el => el.addEventListener('change', e => { filters[el.id.split('-')[0]] = e.target.value; applyFilters(); }));
+            [locationFilter, moduleFilter].forEach(el => el.addEventListener('input', e => { filters[el.id.split('-')[0]] = e.target.value; applyFilters(); }));
+
+            // --- GEMINI API AND MODAL LOGIC ---
+            function openModal() {
+                summaryModal.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+                modalContent.classList.add('scale-100');
+            }
+
+            function closeModal() {
+                modalContent.classList.remove('scale-100');
+                modalOverlay.classList.add('opacity-0');
+                setTimeout(() => {
+                    summaryModal.classList.add('hidden');
+                    document.body.classList.remove('overflow-hidden');
+                    modalOverlay.classList.remove('opacity-0');
+                }, 300);
+            }
+
+            modalOverlay.addEventListener('click', closeModal);
+            modalCloseBtn.addEventListener('click', closeModal);
+
+            btnGenerateSummary.addEventListener('click', async () => {
+                openModal();
+                // Reset modal state
+                modalLoading.classList.remove('hidden');
+                modalSummaryContent.classList.add('hidden');
+                modalError.classList.add('hidden');
+
+                if (currentFilteredData.length === 0) {
+                    modalSummaryContent.innerHTML = "<p>No data available to generate a summary. Please adjust your filters and try again.</p>";
+                    modalLoading.classList.add('hidden');
+                    modalSummaryContent.classList.remove('hidden');
+                    return;
+                }
+
+                // Construct the prompt for the Gemini API
+                const date = filters.date || new Date().toISOString().slice(0, 10);
+                const prompt = `
+                    Generate a concise daily summary report for a child activity center based on the following JSON data for ${date}.
+                    The data represents the entry presence records for the day.
+
+                    Data:
+                    ${JSON.stringify(currentFilteredData, null, 2)}
+
+                    Please structure the report with the following sections:
+                    1.  **Attendance Overview:** Start with a general summary sentence. State the total number of children present and the total number of children absent.
+                    2.  **Module Breakdown:** List each module and the number of children who were present for it.
+                    3.  **Absences & Pending:** List the names of any children marked as 'ABSENT' or 'PENDING'. If none, state that.
+                    4.  **Closing Remark:** End with a positive and professional closing sentence.
+
+                    Format the output clearly using Markdown.
+                `;
+
+                try {
+                    // Call the Gemini API
+                    let chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
+                    const payload = { contents: chatHistory };
+                    const apiKey = "";
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+                    
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API request failed with status ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
+                        const summaryText = result.candidates[0].content.parts[0].text;
+                        // Convert markdown-like newlines to HTML breaks for rendering
+                        modalSummaryContent.innerHTML = summaryText.replace(/\n/g, '<br>');
+                        modalSummaryContent.classList.remove('hidden');
+                    } else {
+                        throw new Error("Invalid response structure from API.");
+                    }
+                } catch (error) {
+                    console.error("Error calling Gemini API:", error);
+                    modalError.classList.remove('hidden');
+                } finally {
+                    modalLoading.classList.add('hidden');
+                }
+            });
+
+            // --- INITIALIZATION ---
+            function initialize() {
+                const today = new Date().toISOString().slice(0, 10);
+                dateFilter.value = today;
+                filters.date = today;
+                switchView('entry');
+            }
+
+            initialize();
+        });
+    </script>
+</body>
+</html>

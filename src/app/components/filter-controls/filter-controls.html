@@ -1,0 +1,35 @@
+<div class="card p-6 mb-8">
+  <form [formGroup]="filterForm">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 items-end">
+      <!-- Date Filter -->
+      <div>
+        <label for="date-filter" class="block text-sm font-medium text-gray-700">L>Date</label>
+        <input type="date" id="date-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" formControlName="date">
+      </div>
+      <!-- Time Filter -->
+      <div>
+        <label for="time-filter" class="block text-sm font-medium text-gray-700">L>Time</label>
+        <input type="time" id="time-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" formControlName="time">
+      </div>
+      <!-- Location Filter -->
+      <div>
+        <label for="location-filter" class="block text-sm font-medium text-gray-700">L>Location</label>
+        <input type="text" id="location-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" formControlName="location" placeholder="e.g., Tunis Tech Kids">
+      </div>
+      <!-- Module Filter -->
+      <div>
+        <label for="module-filter" class="block text-sm font-medium text-gray-700">L>Module</label>
+        <input type="text" id="module-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" formControlName="module" placeholder="e.g., Creative Coding">
+      </div>
+      <!-- View Toggle Buttons -->
+      <div class="flex space-x-2">
+        <button type="button" (click)="switchView('entry')" class="btn flex-1" [ngClass]="activeView === 'entry' ? 'btn-active' : 'btn-inactive'">
+          <i class="fas fa-arrow-right-to-bracket"></i>Entry List
+        </button>
+        <button type="button" (click)="switchView('exit')" class="btn flex-1" [ngClass]="activeView === 'exit' ? 'btn-active' : 'btn-inactive'">
+          <i class="fas fa-arrow-right-from-bracket"></i>Exit List
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

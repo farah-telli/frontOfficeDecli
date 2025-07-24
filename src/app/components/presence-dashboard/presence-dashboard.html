@@ -1,0 +1,25 @@
+<div class="presence-dashboard">
+  <!-- Header (static or its own component) -->
+  <header class="presence-dashboard-header"> ... </header>
+
+  <div class="presence-dashboard-content">
+    <!-- Summary Cards -->
+    <app-summary-cards [data]="entryPresences" *ngIf="view === 'entry'"></app-summary-cards>
+
+    <!-- Filter Controls -->
+    <app-filter-controls 
+      [activeView]="view"
+      (viewChanged)="setView($event)"
+      (filtersChanged)="onFilterChange($event)">
+    </app-filter-controls>
+
+    <!-- Presence Table -->
+    <app-presence-table
+      [view]="view"
+      [headers]="headers"
+      [data]="presences"
+      [isLoading]="isLoading"
+      (loadMore)="loadMoreData()">
+    </app-presence-table>
+  </div>
+</div>
