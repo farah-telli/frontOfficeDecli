@@ -1,4 +1,5 @@
-.summary-section {
+@import "tailwindcss";
+/* .summary-section {
     margin-bottom: 2rem;
 }
 
@@ -60,4 +61,4 @@
 .summary-card-icon {
     font-size: 1.5rem;
     color: var(--color-primary);
-}
+} */

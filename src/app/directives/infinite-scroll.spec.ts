@@ -1,8 +1,9 @@
-import { InfiniteScroll } from './infinite-scroll';
+import { InfiniteScrollDirective } from './infinite-scroll';
 
-describe('InfiniteScroll', () => {
+describe('InfiniteScrollDirective', () => {
   it('should create an instance', () => {
-    const directive = new InfiniteScroll();
+    const mockElementRef = { nativeElement: document.createElement('div') } as any;
+    const directive = new InfiniteScrollDirective(mockElementRef);
     expect(directive).toBeTruthy();
   });
 });

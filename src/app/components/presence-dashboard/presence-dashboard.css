@@ -1,4 +1,6 @@
-.dashboard-container {
+@import "tailwindcss";
+
+/* .dashboard-container {
     max-width: 1280px;
     margin-left: auto;
     margin-right: auto;
@@ -19,4 +21,4 @@
 .dashboard-header p {
     color: var(--color-text-secondary);
     margin-top: 0.25rem;
-}
+} */
