@@ -1,5 +1,13 @@
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+  error: any;
+  timestamp: string;
+}
+
 // This interface represents the structure of a paginated response from the Spring Boot backend.
-export interface PaginatedResponse<T> {
+export interface Page<T> {
   content: T[];
   pageable: any;
   last: boolean;
@@ -16,7 +24,7 @@ export interface PaginatedResponse<T> {
 // Base Presence DTO (Matches presence_managment.dto.PresenceDTO)
 export interface Presence {
   id: number;
-  dateTime: string; // ISO date string
+  updateTime: string; // ISO date string
   reservationDate: string; // ISO date string
   pupilName: string;
   present: boolean;
@@ -59,7 +67,7 @@ export interface SiteEntryPresence {
   id: number;
   presence: Presence;
   supplementaryInfo?: string;
-  disciplineReport?: string;
+  disciplineReport?: string | null;
 }
 
 // Site Exit Presence DTO (Matches presence_managment.dto.SiteExitPresenceDTO)
@@ -70,7 +78,7 @@ export interface SiteExitPresence {
   authorizedPickup?: boolean;
   lostItems?: string;
   idVerified?: boolean;
-  incidentReport?: string;
+  incidentReport?: string | null;
   pickupSignatureObtained?: boolean;
 }
 

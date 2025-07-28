@@ -11,4 +11,9 @@ import { HttpClientModule } from '@angular/common/http';
 })
 export class App {
   protected readonly title = signal('presence-management-dashboard');
+
+  testButton(): void {
+    console.log('Test button clicked!');
+    // Add any additional logic you want to test here
+  }
 }

@@ -15,18 +15,19 @@
 
   <div class="presence-dashboard-content">
     <!-- Summary Cards -->
-    <app-summary-cards [data]="entryPresences" *ngIf="view === 'entry'"></app-summary-cards>
+    <app-summary-cards [data]="(presenceState.presences | async)!" *ngIf="(presenceState.view | async) === 'entry'"></app-summary-cards>
 
     <!-- Filter Controls -->
-    <app-filter-controls [activeView]="view" (viewChanged)="setView($event)" (filtersChanged)="onFilterChange($event)">
+    <app-filter-controls [activeView]="(presenceState.view | async)!" (viewChanged)="setView($event)" (filtersChanged)="onFilterChange($event)">
     </app-filter-controls>
 
     <!-- Presence Table -->
-    <app-presence-table [view]="view" [headers]="headers" [data]="presences" [isLoading]="isLoading"
+    <app-presence-table [view]="(presenceState.view | async)!" [headers]="headers" [data]="(presenceState.presences | async)!" [isLoading]="(presenceState.loading | async)!"
       (loadMore)="loadMoreData()">
     </app-presence-table>
   </div>
   <!-- AI Summary Modal Component -->
-  <app-ai-summary-modal #aiSummaryModal [currentFilteredData]="filteredData" [filters]="filters">
+  <app-ai-summary-modal #aiSummaryModal [currentFilteredData]="(presenceState.presences | async)!" [filters]="(presenceState.filters | async)!">
   </app-ai-summary-modal>
+  <app-advanced-filter (filtersApplied)="onFilterChange($event)"></app-advanced-filter>
 </div>

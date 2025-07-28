@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, OnInit, Output, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, OnDestroy, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
+import { AdvancedFilterComponent } from '../advanced-filter/advanced-filter';
 
 @Component({
   selector: 'app-filter-controls',
@@ -16,6 +17,8 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
   @Output() viewChanged = new EventEmitter<'entry' | 'exit'>();
   @Output() filtersChanged = new EventEmitter<any>();
 
+  @ViewChild(AdvancedFilterComponent) advancedFilterComponent!: AdvancedFilterComponent;
+
   filterForm: FormGroup;
   private destroy$ = new Subject<void>();
 
@@ -28,14 +31,15 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
    */
   constructor(private fb: FormBuilder) {
     this.filterForm = this.fb.group({
-      date: [new Date().toISOString().slice(0, 10)], // Default to today
-      time: [''],
+      startDate: [new Date().toISOString().slice(0, 10)], // Default to today
+      endDate: [new Date().toISOString().slice(0, 10)], // Default to today
       location: [''],
       module: ['']
     });
   }
 
   ngOnInit(): void {
+    console.log('FilterControlsComponent initialized with activeView:', this.activeView);
     this.filterForm.valueChanges.pipe(
       debounceTime(400),
       takeUntil(this.destroy$)
@@ -53,9 +57,15 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
   * @param view - The target view to switch to, either 'entry' or 'exit'.
   */
   switchView(view: 'entry' | 'exit'): void {
+    console.log(`Switching view to: ${view}`);
     if (this.activeView !== view) {
       this.viewChanged.emit(view);
     }
+  }
+
+  testbutton(): void {
+    console.log('Test button clicked');
+    // This is a placeholder for any test functionality you want to implement
   }
 
   ngOnDestroy(): void {
@@ -65,5 +75,14 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
 
   changeView(view: 'entry' | 'exit') {
     this.viewChanged.emit(view);
+  }
+
+  openAdvancedFilter(): void {
+    if (!this.advancedFilterComponent) {
+      console.error('AdvancedFilterComponent is not initialized');
+      return;
+    }
+    console.log('Opening advanced filter modal');
+    this.advancedFilterComponent.openModal();
   }
 }

@@ -20,7 +20,7 @@
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.parentName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.session.moduleName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.site.name || 'N/A' }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.dateTime | date:'shortTime' }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.reservationDate | date:'shortTime' }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm">
               <span [ngClass]="['px-2', 'inline-flex', 'text-xs', 'leading-5', 'font-semibold', 'rounded-full', getStatusClass(item.presence.status)]">
                 {{ item.presence.status }}
@@ -36,7 +36,7 @@
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.exitNotes || 'N/A' }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.session.moduleName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.site.name || 'N/A' }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.dateTime | date:'shortTime' }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.reservationDate | date:'shortTime' }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm">
                <span [ngClass]="['px-2', 'inline-flex', 'text-xs', 'leading-5', 'font-semibold', 'rounded-full', item.idVerified ? 'status-present' : 'status-absent']">
                 {{ item.idVerified ? 'Verified' : 'Not Verified' }}

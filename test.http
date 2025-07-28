@@ -1,0 +1,1485 @@
+# =================================================================
+# Declitech Presence Management API Test Suite
+# =================================================================
+#
+# How to use this file:
+# 1. Install a REST client extension in your IDE (e.g., "REST Client" for VS Code).
+# 2. Replace the placeholder value for @jwt_token with a valid token obtained from the authentication endpoint.
+# 3. Click the "Send Request" link that appears above each request to execute it.
+#
+
+# --- Configuration Variables ---
+@host = http://localhost:8089/declitech
+@jwt_token = Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhaG1lZC5wYXJlbnQiLCJpYXQiOjE3NTI4OTU4MDAsImV4cCI6MTc1Mjg5OTQwMH0.fake_token_for_user1
+@content_type = application/json
+
+###
+# =================================================================
+# 1. Generic Presence Controller (/api/presences)
+# =================================================================
+
+# 1.1 GET - Retrieve all presences (paginated)
+# Gets a list of all presence records of any type.
+GET {{host}}/api/presences?page=0&size=10&sort=reservationDate,desc
+#Authorization: {{jwt_token}}
+
+# Example expected response:
+[
+  {
+    "id": 1,
+    "updateTime": "2025-07-21T08:58:00",
+    "reservationDate": "2025-08-30",
+    "pupilName": "Youssef Ben Ali",
+    "present": true,
+    "parentName": "Ahmed Ben Ali",
+    "lastUpdated": "2025-07-25T16:09:21.72413",
+    "childId": 1,
+    "organizingTeamId": 9,
+    "parentId": 1,
+    "session": {
+      "sessionId": 1,
+      "date": "2025-07-20T23:00:00.000+00:00",
+      "startTime": "09:00:00",
+      "endTime": "11:00:00",
+      "moduleName": "Creative Coding"
+    },
+    "site": {
+      "spaceId": 1,
+      "name": "Tunis Tech Kids",
+      "address": "Rue de l'Innovation, Tunis",
+      "actif": true
+    },
+    "status": "PRESENT"
+  }
+]
+
+###
+
+# 1.2 POST - Create a new generic Presence
+# Note: Creating a generic presence like this is less common. Usually, you would create
+# a more specific type (ModuleSession, SiteEntry, etc.), which automatically creates the base presence.
+POST {{host}}/api/presences
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+  "reservationDate": "2025-08-01",
+  "present": false,
+  "childId": 1,
+  "sessionId": 6,
+  "siteId": 3,
+  "status": "PENDING"
+}
+
+
+###
+
+# 1.3 GET - Retrieve a single Presence by ID
+GET {{host}}/api/presences/1
+#Authorization: {{jwt_token}}
+Content-Type: application/json
+
+# Example expected response:
+{
+  "success": true,
+  "message": "Presence found",
+  "data": {
+    "id": 1,
+    "updateTime": "2025-07-21T08:58:00",
+    "reservationDate": "2025-08-30",
+    "pupilName": "Youssef Ben Ali",
+    "present": true,
+    "parentName": "Ahmed Ben Ali",
+    "lastUpdated": "2025-07-25T16:09:21.72413",
+    "childId": 1,
+    "organizingTeamId": 9,
+    "parentId": 1,
+    "session": {
+      "sessionId": 1,
+      "date": "2025-07-20T23:00:00.000+00:00",
+      "startTime": "09:00:00",
+      "endTime": "11:00:00",
+      "moduleName": "Creative Coding"
+    },
+    "site": {
+      "spaceId": 1,
+      "name": "Tunis Tech Kids",
+      "address": "Rue de l'Innovation, Tunis",
+      "actif": true
+    },
+    "status": "PRESENT"
+  },
+  "error": null,
+  "timestamp": "2025-07-26 15:03:09"
+}
+###
+
+# 1.4 PUT - Fully update a Presence
+# Replaces the entire record. Any omitted fields will be set to null.
+PUT {{host}}/api/presences/1
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+  "id": 1,
+  "updateTime": "2025-07-21T08:58:00",
+  "reservationDate": "2025-07-21",
+  "pupilName": "Youssef Ben Ali",
+  "present": true,
+  "parentName": "Ahmed Ben Ali",
+  "lastUpdated": "2025-07-21T08:58:00",
+  "childId": 1,
+  "organizingTeamId": 9,
+  "parentId": 1,
+  "sessionId": 1,
+  "siteId": 1,
+  "status": "PRESENT"
+}
+
+###
+
+# 1.5 PATCH - Partially update a Presence
+# Only updates the fields provided. Here, we are just marking the presence as ABSENT.
+PATCH {{host}}/api/presences/1
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+  "status": "PRESENT",
+  "present": true
+}
+
+# Example expected response:
+{
+  "success": true,
+  "message": "Presence partially updated",
+  "data": {
+    "id": 1,
+    "updateTime": "2025-07-21T08:58:00",
+    "reservationDate": "2025-08-30",
+    "pupilName": "Youssef Ben Ali",
+    "present": true,
+    "parentName": "Ahmed Ben Ali",
+    "lastUpdated": "2025-07-25T16:09:21.72413",
+    "childId": 1,
+    "organizingTeamId": 9,
+    "parentId": 1,
+    "session": {
+      "sessionId": 1,
+      "date": "2025-07-20T23:00:00.000+00:00",
+      "startTime": "09:00:00",
+      "endTime": "11:00:00",
+      "moduleName": "Creative Coding"
+    },
+    "site": {
+      "spaceId": 1,
+      "name": "Tunis Tech Kids",
+      "address": "Rue de l'Innovation, Tunis",
+      "actif": true
+    },
+    "status": "PRESENT"
+  },
+  "error": null,
+  "timestamp": "2025-07-26 15:04:25"
+}
+
+###
+
+# 1.5.1 PATCH - Partially update a Presence
+# Only updates the fields provided. Here, we are just changing the reservation date.
+PATCH {{host}}/api/presences/1
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+  "reservationDate": "2025-08-30"
+}
+
+# Example expected response:
+{
+  "success": true,
+  "message": "Presence partially updated",
+  "data": {
+    "id": 1,
+    "updateTime": "2025-07-21T08:58:00",
+    "reservationDate": "2025-08-30",
+    "pupilName": "Youssef Ben Ali",
+    "present": true,
+    "parentName": "Ahmed Ben Ali",
+    "lastUpdated": "2025-07-26T15:14:10.0897273",
+    "childId": 1,
+    "organizingTeamId": 9,
+    "parentId": 1,
+    "session": {
+      "sessionId": 1,
+      "date": "2025-07-20T23:00:00.000+00:00",
+      "startTime": "09:00:00",
+      "endTime": "11:00:00",
+      "moduleName": "Creative Coding"
+    },
+    "site": {
+      "spaceId": 1,
+      "name": "Tunis Tech Kids",
+      "address": "Rue de l'Innovation, Tunis",
+      "actif": true
+    },
+    "status": "PRESENT"
+  },
+  "error": null,
+  "timestamp": "2025-07-26 15:14:10"
+}
+
+
+
+###
+
+# 1.6 DELETE - Delete a Presence by ID
+DELETE {{host}}/api/presences/1
+#Authorization: {{jwt_token}}
+Content-Type: application/json
+
+# Example expected response:
+{
+  "success": true,
+  "message": "Presence deleted",
+  "data": null,
+  "error": null,
+  "timestamp": "2025-07-26 15:06:12"
+}
+
+###
+
+# 1.7 POST - Dynamically filter presences
+# Find all presences for child with ID 1 that are marked as PRESENT.
+POST {{host}}/api/presences/filter
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+  "filters": {
+    "child.id": {
+      "operator": "eq",
+      "values": [1]
+    },
+    "status": {
+        "operator": "eq",
+        "values": ["PRESENT"]
+    }
+  },
+  "sortBy": "reservationDate",
+  "sortDirection": "DESC"
+}
+
+# Example expected response:
+{
+  "content": [
+    {
+      "id": 1,
+      "updateTime": "2025-07-21T08:58:00",
+      "reservationDate": "2025-08-30",
+      "pupilName": "Youssef Ben Ali",
+      "present": true,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-25T16:09:21.72413",
+      "childId": 1,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 1,
+        "date": "2025-07-20T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "PRESENT"
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 20,
+    "sort": { "sorted": false, "unsorted": true, "empty": true },
+    "offset": 0,
+    "paged": true,
+    "unpaged": false
+  },
+  "last": true,
+  "totalElements": 1,
+  "totalPages": 1,
+  "numberOfElements": 1,
+  "first": true,
+  "size": 20,
+  "number": 0,
+  "sort": { "sorted": false, "unsorted": true, "empty": true },
+  "empty": false
+}
+
+
+###
+# =================================================================
+# 2. Module Session Presence Controller (/api/module-session-presences)
+# =================================================================
+
+# 2.1 GET - Retrieve all module session presences
+GET {{host}}/api/module-session-presences?page=0&size=5
+#Authorization: {{jwt_token}}
+
+# Example expected response:
+[
+  {
+    "id": 1,
+    "presence": {
+      "id": 1,
+      "updateTime": "2025-07-21T08:58:00",
+      "reservationDate": "2025-08-30",
+      "pupilName": "Youssef Ben Ali",
+      "present": true,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-26T15:14:10.089727",
+      "childId": 1,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 1,
+        "date": "2025-07-20T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "participationNotes": "Very active in discussions.",
+    "performanceRating": 5,
+    "behavioralNotes": "Excellent focus.",
+    "activitiesCompleted": true,
+    "absenceReason": null
+  },
+  {
+    "id": 3,
+    "presence": {
+      "id": 3,
+      "updateTime": "2025-07-28T09:10:00",
+      "reservationDate": "2025-07-28",
+      "pupilName": "Sara Ben Ali",
+      "present": false,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-26T15:13:14",
+      "childId": 4,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 2,
+        "date": "2025-07-27T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "ABSENT"
+    },
+    "participationNotes": null,
+    "performanceRating": null,
+    "behavioralNotes": null,
+    "activitiesCompleted": false,
+    "absenceReason": "Child was sick"
+  },
+  {
+    "id": 2,
+    "presence": {
+      "id": 2,
+      "updateTime": "2025-07-23T13:55:00",
+      "reservationDate": "2025-07-23",
+      "pupilName": "Amina Zouari",
+      "present": true,
+      "parentName": "Fatma Zouari",
+      "lastUpdated": "2025-07-26T15:13:14",
+      "childId": 2,
+      "organizingTeamId": 9,
+      "parentId": 2,
+      "session": {
+        "sessionId": 3,
+        "date": "2025-07-22T23:00:00.000+00:00",
+        "startTime": "14:00:00",
+        "endTime": "16:00:00",
+        "moduleName": "Robotics for Beginners"
+      },
+      "site": {
+        "spaceId": 2,
+        "name": "Sfax Future Coders",
+        "address": "Avenue Habib Bourguiba, Sfax",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "participationNotes": "Completed all tasks.",
+    "performanceRating": 4,
+    "behavioralNotes": "A bit quiet but understood the concepts.",
+    "activitiesCompleted": true,
+    "absenceReason": null
+  }
+]
+
+###
+
+# 2.1.1 GET - Retrieve module session presences for a specific date
+
+GET {{host}}/api/module-session-presences/date?date=2025-07-23&page=0&size=5
+
+#example expected response:
+{
+  "content": [
+    {
+      "id": 2,
+      "presence": {
+        "id": 2,
+        "updateTime": "2025-07-23T13:55:00",
+        "reservationDate": "2025-07-23",
+        "pupilName": "Amina Zouari",
+        "present": true,
+        "parentName": "Fatma Zouari",
+        "lastUpdated": "2025-07-26T15:13:14",
+        "childId": 2,
+        "organizingTeamId": 9,
+        "parentId": 2,
+        "session": {
+          "sessionId": 3,
+          "date": "2025-07-22T23:00:00.000+00:00",
+          "startTime": "14:00:00",
+          "endTime": "16:00:00",
+          "moduleName": "Robotics for Beginners"
+        },
+        "site": {
+          "spaceId": 2,
+          "name": "Sfax Future Coders",
+          "address": "Avenue Habib Bourguiba, Sfax",
+          "actif": true
+        },
+        "status": "PRESENT"
+      },
+      "participationNotes": "Completed all tasks.",
+      "performanceRating": 4,
+      "behavioralNotes": "A bit quiet but understood the concepts.",
+      "activitiesCompleted": true,
+      "absenceReason": null
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 5,
+    "sort": {
+      "empty": true,
+      "unsorted": true,
+      "sorted": false
+    },
+    "offset": 0,
+    "unpaged": false,
+    "paged": true
+  },
+  "last": true,
+  "totalPages": 1,
+  "totalElements": 1,
+  "size": 5,
+  "number": 0,
+  "sort": {
+    "empty": true,
+    "unsorted": true,
+    "sorted": false
+  },
+  "first": true,
+  "numberOfElements": 1,
+  "empty": false
+}
+
+###
+
+###
+
+# 2.2 POST - Create a Module Session Presence
+# This would typically be created automatically. This endpoint is for manual creation if needed.
+POST {{host}}/api/module-session-presences
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+    "presence": {
+        "reservationDate": "2025-07-30",
+        "present": false,
+        "childId": 2,
+        "sessionId": 4,
+        "siteId": 2,
+        "status": "PENDING"
+    },
+    "performanceRating": null,
+    "activitiesCompleted": false
+}
+
+
+###
+
+# 2.3 GET - Retrieve a single Module Session Presence by ID
+GET {{host}}/api/module-session-presences/1
+#Authorization: {{jwt_token}}
+
+###
+
+# 2.4 PATCH - Partially update a Module Session Presence
+# Add notes and a rating after a session has been completed.
+PATCH {{host}}/api/module-session-presences/1
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+    "participationNotes": "Was very engaged and asked great questions.",
+    "performanceRating": 5,
+    "activitiesCompleted": true
+}
+
+#example expected response:
+{
+  "success": true,
+  "message": "Module session presence found",
+  "data": {
+    "id": 1,
+    "presence": {
+      "id": 1,
+      "updateTime": "2025-07-21T08:58:00",
+      "reservationDate": "2025-08-30",
+      "pupilName": "Youssef Ben Ali",
+      "present": true,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-26T15:14:10.089727",
+      "childId": 1,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 1,
+        "date": "2025-07-20T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "participationNotes": "Very active in discussions.",
+    "performanceRating": 5,
+    "behavioralNotes": "Excellent focus.",
+    "activitiesCompleted": true,
+    "absenceReason": null
+  },
+  "error": null,
+  "timestamp": "2025-07-26 15:24:19"
+}
+
+###
+
+# 2.5 POST - Filter for high-performing students
+# Find module session presences where the performance rating was 5.
+POST {{host}}/api/module-session-presences/filter
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+    "filters": {
+        "presence.reservationDate": {
+            "operator": "between",
+            "from": "2025-07-01T00:00:00",
+            "to": "2025-08-31T23:59:59"
+        }
+    }
+}
+
+# Example expected response:
+{
+  "content": [
+    {
+      "id": 1,
+      "presence": {
+        "id": 1,
+        "updateTime": "2025-07-21T08:58:00",
+        "reservationDate": "2025-08-30",
+        "pupilName": "Youssef Ben Ali",
+        "present": true,
+        "parentName": "Ahmed Ben Ali",
+        "lastUpdated": "2025-07-26T15:14:10.089727",
+        "childId": 1,
+        "organizingTeamId": 9,
+        "parentId": 1,
+        "session": {
+          "sessionId": 1,
+          "date": "2025-07-20T23:00:00.000+00:00",
+          "startTime": "09:00:00",
+          "endTime": "11:00:00",
+          "moduleName": "Creative Coding"
+        },
+        "site": {
+          "spaceId": 1,
+          "name": "Tunis Tech Kids",
+          "address": "Rue de l'Innovation, Tunis",
+          "actif": true
+        },
+        "status": "PRESENT"
+      },
+      "participationNotes": "Very active in discussions.",
+      "performanceRating": 5,
+      "behavioralNotes": "Excellent focus.",
+      "activitiesCompleted": true,
+      "absenceReason": null
+    },
+    {
+      "id": 2,
+      "presence": {
+        "id": 2,
+        "updateTime": "2025-07-23T13:55:00",
+        "reservationDate": "2025-07-23",
+        "pupilName": "Amina Zouari",
+        "present": true,
+        "parentName": "Fatma Zouari",
+        "lastUpdated": "2025-07-26T15:13:14",
+        "childId": 2,
+        "organizingTeamId": 9,
+        "parentId": 2,
+        "session": {
+          "sessionId": 3,
+          "date": "2025-07-22T23:00:00.000+00:00",
+          "startTime": "14:00:00",
+          "endTime": "16:00:00",
+          "moduleName": "Robotics for Beginners"
+        },
+        "site": {
+          "spaceId": 2,
+          "name": "Sfax Future Coders",
+          "address": "Avenue Habib Bourguiba, Sfax",
+          "actif": true
+        },
+        "status": "PRESENT"
+      },
+      "participationNotes": "Completed all tasks.",
+      "performanceRating": 4,
+      "behavioralNotes": "A bit quiet but understood the concepts.",
+      "activitiesCompleted": true,
+      "absenceReason": null
+    },
+    {
+      "id": 3,
+      "presence": {
+        "id": 3,
+        "updateTime": "2025-07-28T09:10:00",
+        "reservationDate": "2025-07-28",
+        "pupilName": "Sara Ben Ali",
+        "present": false,
+        "parentName": "Ahmed Ben Ali",
+        "lastUpdated": "2025-07-26T15:13:14",
+        "childId": 4,
+        "organizingTeamId": 9,
+        "parentId": 1,
+        "session": {
+          "sessionId": 2,
+          "date": "2025-07-27T23:00:00.000+00:00",
+          "startTime": "09:00:00",
+          "endTime": "11:00:00",
+          "moduleName": "Creative Coding"
+        },
+        "site": {
+          "spaceId": 1,
+          "name": "Tunis Tech Kids",
+          "address": "Rue de l'Innovation, Tunis",
+          "actif": true
+        },
+        "status": "ABSENT"
+      },
+      "participationNotes": null,
+      "performanceRating": null,
+      "behavioralNotes": null,
+      "activitiesCompleted": false,
+      "absenceReason": "Child was sick"
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 20,
+    "sort": {
+      "empty": true,
+      "unsorted": true,
+      "sorted": false
+    },
+    "offset": 0,
+    "unpaged": false,
+    "paged": true
+  },
+  "last": true,
+  "totalPages": 1,
+  "totalElements": 3,
+  "size": 20,
+  "number": 0,
+  "sort": {
+    "empty": true,
+    "unsorted": true,
+    "sorted": false
+  },
+  "first": true,
+  "numberOfElements": 3,
+  "empty": false
+}
+
+###
+# =================================================================
+# 3. Site Entry Presence Controller (/api/site-entry-presences)
+# =================================================================
+
+# 3.1 GET - Retrieve all site entry presences
+GET {{host}}/api/site-entry-presences
+#Authorization: {{jwt_token}}
+
+# Example expected response:
+[
+  {
+    "id": 1,
+    "presence": {
+      "id": 1,
+      "updateTime": "2025-07-21T08:58:00",
+      "reservationDate": "2025-08-30",
+      "pupilName": "Youssef Ben Ali",
+      "present": true,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-26T15:14:10.089727",
+      "childId": 1,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 1,
+        "date": "2025-07-20T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "supplementaryInfo": "Arrived on time with parent.",
+    "disciplineReport": null
+  },
+  {
+    "id": 3,
+    "presence": {
+      "id": 3,
+      "updateTime": "2025-07-28T09:10:00",
+      "reservationDate": "2025-07-28",
+      "pupilName": "Sara Ben Ali",
+      "present": false,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-26T15:13:14",
+      "childId": 4,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 2,
+        "date": "2025-07-27T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "ABSENT"
+    },
+    "supplementaryInfo": "Parent called in to report absence.",
+    "disciplineReport": null
+  },
+  {
+    "id": 2,
+    "presence": {
+      "id": 2,
+      "updateTime": "2025-07-23T13:55:00",
+      "reservationDate": "2025-07-23",
+      "pupilName": "Amina Zouari",
+      "present": true,
+      "parentName": "Fatma Zouari",
+      "lastUpdated": "2025-07-26T15:13:14",
+      "childId": 2,
+      "organizingTeamId": 9,
+      "parentId": 2,
+      "session": {
+        "sessionId": 3,
+        "date": "2025-07-22T23:00:00.000+00:00",
+        "startTime": "14:00:00",
+        "endTime": "16:00:00",
+        "moduleName": "Robotics for Beginners"
+      },
+      "site": {
+        "spaceId": 2,
+        "name": "Sfax Future Coders",
+        "address": "Avenue Habib Bourguiba, Sfax",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "supplementaryInfo": "Arrived a few minutes late.",
+    "disciplineReport": "Minor disagreement with another child upon entry, resolved quickly."
+  }
+]
+
+###
+
+GET {{host}}/api/site-entry-presences/between-dates?startDate=2025-07-25&endDate=2025-08-31&page=0&size=10
+
+# Example expected response:
+{
+  "content": [
+    {
+      "id": 1,
+      "presence": {
+        "id": 1,
+        "updateTime": "2025-07-21T08:58:00",
+        "reservationDate": "2025-08-30",
+        "pupilName": "Youssef Ben Ali",
+        "present": true,
+        "parentName": "Ahmed Ben Ali",
+        "lastUpdated": "2025-07-26T15:14:10.089727",
+        "childId": 1,
+        "organizingTeamId": 9,
+        "parentId": 1,
+        "session": {
+          "sessionId": 1,
+          "date": "2025-07-20T23:00:00.000+00:00",
+          "startTime": "09:00:00",
+          "endTime": "11:00:00",
+          "moduleName": "Creative Coding"
+        },
+        "site": {
+          "spaceId": 1,
+          "name": "Tunis Tech Kids",
+          "address": "Rue de l'Innovation, Tunis",
+          "actif": true
+        },
+        "status": "PRESENT"
+      },
+      "supplementaryInfo": "Arrived on time with parent.",
+      "disciplineReport": null
+    },
+    {
+      "id": 3,
+      "presence": {
+        "id": 3,
+        "updateTime": "2025-07-28T09:10:00",
+        "reservationDate": "2025-07-28",
+        "pupilName": "Sara Ben Ali",
+        "present": false,
+        "parentName": "Ahmed Ben Ali",
+        "lastUpdated": "2025-07-26T15:13:14",
+        "childId": 4,
+        "organizingTeamId": 9,
+        "parentId": 1,
+        "session": {
+          "sessionId": 2,
+          "date": "2025-07-27T23:00:00.000+00:00",
+          "startTime": "09:00:00",
+          "endTime": "11:00:00",
+          "moduleName": "Creative Coding"
+        },
+        "site": {
+          "spaceId": 1,
+          "name": "Tunis Tech Kids",
+          "address": "Rue de l'Innovation, Tunis",
+          "actif": true
+        },
+        "status": "ABSENT"
+      },
+      "supplementaryInfo": "Parent called in to report absence.",
+      "disciplineReport": null
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 10,
+    "sort": {
+      "empty": true,
+      "unsorted": true,
+      "sorted": false
+    },
+    "offset": 0,
+    "unpaged": false,
+    "paged": true
+  },
+  "last": true,
+  "totalPages": 1,
+  "totalElements": 2,
+  "size": 10,
+  "number": 0,
+  "sort": {
+    "empty": true,
+    "unsorted": true,
+    "sorted": false
+  },
+  "first": true,
+  "numberOfElements": 2,
+  "empty": false
+}
+###
+
+# 3.2 GET - Retrieve a single Site Entry Presence by ID
+GET {{host}}/api/site-entry-presences/1
+#Authorization: {{jwt_token}}
+
+# Example expected response:
+{
+  "success": true,
+  "message": "Site entry presence found",
+  "data": {
+    "id": 1,
+    "presence": {
+      "id": 1,
+      "updateTime": "2025-07-21T08:58:00",
+      "reservationDate": "2025-08-30",
+      "pupilName": "Youssef Ben Ali",
+      "present": true,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-26T15:14:10.089727",
+      "childId": 1,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 1,
+        "date": "2025-07-20T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "supplementaryInfo": "Arrived on time with parent.",
+    "disciplineReport": null
+  },
+  "error": null,
+  "timestamp": "2025-07-26 15:29:31"
+}
+
+###
+
+# 3.3 PATCH - Partially update a Site Entry Presence
+# Add supplementary info or a discipline report upon the child's arrival.
+PATCH {{host}}/api/site-entry-presences/1
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+    "supplementaryInfo": "Child was dropped off by their grandmother today.",
+    "disciplineReport": "Had a small disagreement with another child, but it was resolved."
+}
+
+# Example expected response:
+{
+  "success": true,
+  "message": "Site entry presence updated",
+  "data": {
+    "id": 1,
+    "presence": {
+      "id": 1,
+      "updateTime": "2025-07-21T08:58:00",
+      "reservationDate": "2025-08-30",
+      "pupilName": "Youssef Ben Ali",
+      "present": true,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-26T15:14:10.089727",
+      "childId": 1,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 1,
+        "date": "2025-07-20T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "supplementaryInfo": "Child was dropped off by their grandmother today.",
+    "disciplineReport": "Had a small disagreement with another child, but it was resolved."
+  },
+  "error": null,
+  "timestamp": "2025-07-26 15:30:12"
+}
+
+###
+
+# 3.4 POST - Filter for site entries with discipline reports
+POST {{host}}/api/site-entry-presences/filter
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+    "filters": {
+        "disciplineReport": {
+            "operator": "notnull"
+        }
+    }
+}
+
+# Example expected response:
+{
+  "content": [
+    {
+      "id": 1,
+      "presence": {
+        "id": 1,
+        "updateTime": "2025-07-21T08:58:00",
+        "reservationDate": "2025-08-30",
+        "pupilName": "Youssef Ben Ali",
+        "present": true,
+        "parentName": "Ahmed Ben Ali",
+        "lastUpdated": "2025-07-26T15:14:10.089727",
+        "childId": 1,
+        "organizingTeamId": 9,
+        "parentId": 1,
+        "session": {
+          "sessionId": 1,
+          "date": "2025-07-20T23:00:00.000+00:00",
+          "startTime": "09:00:00",
+          "endTime": "11:00:00",
+          "moduleName": "Creative Coding"
+        },
+        "site": {
+          "spaceId": 1,
+          "name": "Tunis Tech Kids",
+          "address": "Rue de l'Innovation, Tunis",
+          "actif": true
+        },
+        "status": "PRESENT"
+      },
+      "supplementaryInfo": "Child was dropped off by their grandmother today.",
+      "disciplineReport": "Had a small disagreement with another child, but it was resolved."
+    },
+    {
+      "id": 2,
+      "presence": {
+        "id": 2,
+        "updateTime": "2025-07-23T13:55:00",
+        "reservationDate": "2025-07-23",
+        "pupilName": "Amina Zouari",
+        "present": true,
+        "parentName": "Fatma Zouari",
+        "lastUpdated": "2025-07-26T15:13:14",
+        "childId": 2,
+        "organizingTeamId": 9,
+        "parentId": 2,
+        "session": {
+          "sessionId": 3,
+          "date": "2025-07-22T23:00:00.000+00:00",
+          "startTime": "14:00:00",
+          "endTime": "16:00:00",
+          "moduleName": "Robotics for Beginners"
+        },
+        "site": {
+          "spaceId": 2,
+          "name": "Sfax Future Coders",
+          "address": "Avenue Habib Bourguiba, Sfax",
+          "actif": true
+        },
+        "status": "PRESENT"
+      },
+      "supplementaryInfo": "Arrived a few minutes late.",
+      "disciplineReport": "Minor disagreement with another child upon entry, resolved quickly."
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 20,
+    "sort": { "empty": true, "unsorted": true, "sorted": false },
+    "offset": 0,
+    "unpaged": false,
+    "paged": true
+  },
+  "last": true,
+  "totalPages": 1,
+  "totalElements": 2,
+  "size": 20,
+  "number": 0,
+  "sort": { "empty": true, "unsorted": true, "sorted": false },
+  "first": true,
+  "numberOfElements": 2,
+  "empty": false
+}
+
+
+###
+# =================================================================
+# 4. Site Exit Presence Controller (/api/site-exit-presences)
+# =================================================================
+
+# 4.1 GET - Retrieve all site exit presences
+GET {{host}}/api/site-exit-presences
+#Authorization: {{jwt_token}}
+
+# Example expected response:
+[
+  {
+    "id": 1,
+    "presence": {
+      "id": 1,
+      "updateTime": "2025-07-21T08:58:00",
+      "reservationDate": "2025-08-30",
+      "pupilName": "Youssef Ben Ali",
+      "present": true,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-26T15:14:10.089727",
+      "childId": 1,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 1,
+        "date": "2025-07-20T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "exitNotes": "Picked up by father.",
+    "authorizedPickup": true,
+    "lostItems": "None",
+    "idVerified": true,
+    "incidentReport": null,
+    "pickupSignatureObtained": true
+  },
+  {
+    "id": 3,
+    "presence": {
+      "id": 3,
+      "updateTime": "2025-07-28T09:10:00",
+      "reservationDate": "2025-07-28",
+      "pupilName": "Sara Ben Ali",
+      "present": false,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-26T15:13:14",
+      "childId": 4,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 2,
+        "date": "2025-07-27T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "ABSENT"
+    },
+    "exitNotes": "Child did not attend.",
+    "authorizedPickup": false,
+    "lostItems": "None",
+    "idVerified": false,
+    "incidentReport": null,
+    "pickupSignatureObtained": false
+  },
+  {
+    "id": 2,
+    "presence": {
+      "id": 2,
+      "updateTime": "2025-07-23T13:55:00",
+      "reservationDate": "2025-07-23",
+      "pupilName": "Amina Zouari",
+      "present": true,
+      "parentName": "Fatma Zouari",
+      "lastUpdated": "2025-07-26T15:13:14",
+      "childId": 2,
+      "organizingTeamId": 9,
+      "parentId": 2,
+      "session": {
+        "sessionId": 3,
+        "date": "2025-07-22T23:00:00.000+00:00",
+        "startTime": "14:00:00",
+        "endTime": "16:00:00",
+        "moduleName": "Robotics for Beginners"
+      },
+      "site": {
+        "spaceId": 2,
+        "name": "Sfax Future Coders",
+        "address": "Avenue Habib Bourguiba, Sfax",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "exitNotes": "Picked up by mother.",
+    "authorizedPickup": true,
+    "lostItems": "Water bottle left behind.",
+    "idVerified": true,
+    "incidentReport": null,
+    "pickupSignatureObtained": true
+  }
+]
+###
+
+# 4.2 GET - Retrieve a single Site Exit Presence by ID
+GET {{host}}/api/site-exit-presences/1
+#Authorization: {{jwt_token}}
+
+# Example expected response:
+{
+  "success": true,
+  "message": "Site exit presence found",
+  "data": {
+    "id": 1,
+    "presence": {
+      "id": 1,
+      "updateTime": "2025-07-21T08:58:00",
+      "reservationDate": "2025-08-30",
+      "pupilName": "Youssef Ben Ali",
+      "present": true,
+      "parentName": "Ahmed Ben Ali",
+      "lastUpdated": "2025-07-26T15:14:10.089727",
+      "childId": 1,
+      "organizingTeamId": 9,
+      "parentId": 1,
+      "session": {
+        "sessionId": 1,
+        "date": "2025-07-20T23:00:00.000+00:00",
+        "startTime": "09:00:00",
+        "endTime": "11:00:00",
+        "moduleName": "Creative Coding"
+      },
+      "site": {
+        "spaceId": 1,
+        "name": "Tunis Tech Kids",
+        "address": "Rue de l'Innovation, Tunis",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "exitNotes": "Picked up by father.",
+    "authorizedPickup": true,
+    "lostItems": "None",
+    "idVerified": true,
+    "incidentReport": null,
+    "pickupSignatureObtained": true
+  },
+  "error": null,
+  "timestamp": "2025-07-26 15:32:26"
+}
+
+###
+
+# 4.3 PATCH - Partially update a Site Exit Presence
+# Document the child's departure.
+PATCH {{host}}/api/site-exit-presences/2
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+    "exitNotes": "Picked up by mother, who showed ID.",
+    "idVerified": true,
+    "authorizedPickup": true,
+    "pickupSignatureObtained": true,
+    "lostItems": "Forgot a water bottle."
+}
+
+# Example expected response:
+{
+  "success": true,
+  "message": "Site exit presence updated",
+  "data": {
+    "id": 2,
+    "presence": {
+      "id": 2,
+      "updateTime": "2025-07-23T13:55:00",
+      "reservationDate": "2025-07-23",
+      "pupilName": "Amina Zouari",
+      "present": true,
+      "parentName": "Fatma Zouari",
+      "lastUpdated": "2025-07-26T15:13:14",
+      "childId": 2,
+      "organizingTeamId": 9,
+      "parentId": 2,
+      "session": {
+        "sessionId": 3,
+        "date": "2025-07-22T23:00:00.000+00:00",
+        "startTime": "14:00:00",
+        "endTime": "16:00:00",
+        "moduleName": "Robotics for Beginners"
+      },
+      "site": {
+        "spaceId": 2,
+        "name": "Sfax Future Coders",
+        "address": "Avenue Habib Bourguiba, Sfax",
+        "actif": true
+      },
+      "status": "PRESENT"
+    },
+    "exitNotes": "Picked up by mother, who showed ID.",
+    "authorizedPickup": true,
+    "lostItems": "Forgot a water bottle.",
+    "idVerified": true,
+    "incidentReport": null,
+    "pickupSignatureObtained": true
+  },
+  "error": null,
+  "timestamp": "2025-07-26 15:33:00"
+}
+
+###
+
+# 4.4 POST - Filter for site exits with security concerns
+# Find exits where pickup was authorized but ID was NOT verified.
+POST {{host}}/api/site-exit-presences/filter
+#Authorization: {{jwt_token}}
+Content-Type: {{content_type}}
+
+{
+  "and": [
+    {
+      "filters": {
+        "authorizedPickup": { "operator": "eq", "values": [true] }
+      }
+    },
+    {
+       "filters": {
+        "idVerified": { "operator": "eq", "values": [true] }
+      }
+    }
+  ]
+}
+
+# Example expected response:
+{
+  "content": [
+    {
+      "id": 1,
+      "presence": {
+        "id": 1,
+        "updateTime": "2025-07-21T08:58:00",
+        "reservationDate": "2025-08-30",
+        "pupilName": "Youssef Ben Ali",
+        "present": true,
+        "parentName": "Ahmed Ben Ali",
+        "lastUpdated": "2025-07-26T15:14:10.089727",
+        "childId": 1,
+        "organizingTeamId": 9,
+        "parentId": 1,
+        "session": {
+          "sessionId": 1,
+          "date": "2025-07-20T23:00:00.000+00:00",
+          "startTime": "09:00:00",
+          "endTime": "11:00:00",
+          "moduleName": "Creative Coding"
+        },
+        "site": {
+          "spaceId": 1,
+          "name": "Tunis Tech Kids",
+          "address": "Rue de l'Innovation, Tunis",
+          "actif": true
+        },
+        "status": "PRESENT"
+      },
+      "exitNotes": "Picked up by father.",
+      "authorizedPickup": true,
+      "lostItems": "None",
+      "idVerified": true,
+      "incidentReport": null,
+      "pickupSignatureObtained": true
+    },
+    {
+      "id": 2,
+      "presence": {
+        "id": 2,
+        "updateTime": "2025-07-23T13:55:00",
+        "reservationDate": "2025-07-23",
+        "pupilName": "Amina Zouari",
+        "present": true,
+        "parentName": "Fatma Zouari",
+        "lastUpdated": "2025-07-26T15:13:14",
+        "childId": 2,
+        "organizingTeamId": 9,
+        "parentId": 2,
+        "session": {
+          "sessionId": 3,
+          "date": "2025-07-22T23:00:00.000+00:00",
+          "startTime": "14:00:00",
+          "endTime": "16:00:00",
+          "moduleName": "Robotics for Beginners"
+        },
+        "site": {
+          "spaceId": 2,
+          "name": "Sfax Future Coders",
+          "address": "Avenue Habib Bourguiba, Sfax",
+          "actif": true
+        },
+        "status": "PRESENT"
+      },
+      "exitNotes": "Picked up by mother, who showed ID.",
+      "authorizedPickup": true,
+      "lostItems": "Forgot a water bottle.",
+      "idVerified": true,
+      "incidentReport": null,
+      "pickupSignatureObtained": true
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 20,
+    "sort": { "empty": true, "unsorted": true, "sorted": false },
+    "offset": 0,
+    "unpaged": false,
+    "paged": true
+  },
+  "last": true,
+  "totalPages": 1,
+  "totalElements": 2,
+  "size": 20,
+  "number": 0,
+  "sort": { "empty": true, "unsorted": true, "sorted": false },
+  "first": true,
+  "numberOfElements": 2,
+  "empty": false
+}

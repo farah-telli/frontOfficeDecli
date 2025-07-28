@@ -1,0 +1,41 @@
+<div class="modal-overlay" *ngIf="showModal">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h2>Advanced Filter</h2>
+      <button (click)="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+        <div class="form-group">
+          <label for="logical-operator">Logical Operator</label>
+          <select id="logical-operator" formControlName="logicalOperator">
+            <option value="and">AND</option>
+            <option value="or">OR</option>
+          </select>
+        </div>
+        <div formArrayName="filters">
+          <div *ngFor="let filter of filters.controls; let i = index" [formGroupName]="i" class="filter-row">
+            <input type="text" formControlName="field" placeholder="Field">
+            <select formControlName="operator">
+              <option value="eq">Equals</option>
+              <option value="ne">Not Equals</option>
+              <option value="like">Like</option>
+              <option value="gt">Greater Than</option>
+              <option value="lt">Less Than</option>
+              <option value="gte">Greater Than or Equal</option>
+              <option value="lte">Less Than or Equal</option>
+              <option value="in">In</option>
+              <option value="nin">Not In</option>
+              <option value="null">Is Null</option>
+              <option value="notnull">Is Not Null</option>
+            </select>
+            <input type="text" formControlName="value" placeholder="Value">
+            <button type="button" (click)="removeFilter(i)">Remove</button>
+          </div>
+        </div>
+        <button type="button" (click)="addFilter()">Add Filter</button>
+        <button type="submit">Apply Filters</button>
+      </form>
+    </div>
+  </div>
+</div>
