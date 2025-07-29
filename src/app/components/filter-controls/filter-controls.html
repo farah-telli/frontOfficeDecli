@@ -4,54 +4,53 @@
       <!-- Start Date Filter -->
       <div>
         <label for="start-date-filter" class="block text-sm font-medium text-gray-700">Start Date</label>
-        <input type="date" id="start-date-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" formControlName="startDate">
+        <input type="date" id="start-date-filter"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+          formControlName="startDate">
       </div>
       <!-- End Date Filter -->
       <div>
         <label for="end-date-filter" class="block text-sm font-medium text-gray-700">End Date</label>
-        <input type="date" id="end-date-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" formControlName="endDate">
+        <input type="date" id="end-date-filter"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+          formControlName="endDate">
       </div>
       <!-- Location Filter -->
       <div>
         <label for="location-filter" class="block text-sm font-medium text-gray-700">Location</label>
-        <input type="text" id="location-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" formControlName="location" placeholder="e.g., Tunis Tech Kids">
+        <input type="text" id="location-filter"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+          formControlName="location" placeholder="e.g., Tunis Tech Kids">
       </div>
       <!-- Module Filter -->
       <div>
         <label for="module-filter" class="block text-sm font-medium text-gray-700">Module</label>
-        <input type="text" id="module-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" formControlName="module" placeholder="e.g., Creative Coding">
+        <input type="text" id="module-filter"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+          formControlName="module" placeholder="e.g., Creative Coding">
       </div>
       <!-- View Toggle Buttons -->
       <div class="flex space-x-2">
-        <button
-          type="button"
-          (click)="switchView('entry')"
-          class="flex-1 px-4 py-2 rounded-md font-medium transition-colors duration-200
+        <button type="button" (click)="switchView('entry')" class="flex-1 px-4 py-2 rounded-md font-medium transition-colors duration-200
             focus:outline-none
-            "
-          [ngClass]="activeView === 'entry'
+            " [ngClass]="activeView === 'entry'
             ? 'bg-indigo-600 text-white shadow'
-            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
-        >
+            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
           <i class="fas fa-arrow-right-to-bracket mr-2"></i>Entry List
         </button>
         <button type="button" (click)="switchView('exit')" class="flex-1 px-4 py-2 rounded-md font-medium transition-colors duration-200
             focus:outline-none
-            "
-          [ngClass]="activeView === 'exit'
+            " [ngClass]="activeView === 'exit'
             ? 'bg-indigo-600 text-white shadow'
-            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
-        >
+            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
           <i class="fas fa-arrow-right-from-bracket"></i>Exit List
         </button>
         <button type="button" (click)="openAdvancedFilter()" class="btn flex-1">
           <i class="fas fa-filter"></i>Advanced Filter
         </button>
-
-        <button type="button" (click)="testbutton()" class="btn flex-1">
-          <i class="fas fa-bug"></i>Test Button
-        </button>
       </div>
     </div>
   </form>
 </div>
+<!-- Advanced Filter Modal Component -->
+<app-advanced-filter></app-advanced-filter>

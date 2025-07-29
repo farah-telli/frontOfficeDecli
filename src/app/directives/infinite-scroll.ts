@@ -11,9 +11,7 @@ export class InfiniteScrollDirective {
   @HostListener('scroll', ['$event'])
   onScroll(event: Event) {
     const element = event.target as HTMLElement;
-    const threshold = 100; // Load more when 100px from the bottom
-
-    // Check if the user has scrolled to the bottom of the element
+    const threshold = 100;
     if (element.scrollHeight - element.scrollTop - element.clientHeight < threshold) {
       this.scrolledToEnd.emit();
     }

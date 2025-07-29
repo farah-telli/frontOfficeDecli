@@ -1,22 +1,30 @@
-<div class="modal-overlay" *ngIf="showModal">
-  <div class="modal-container">
-    <div class="modal-header">
-      <h2>Advanced Filter</h2>
-      <button (click)="closeModal()">&times;</button>
+
+<div class="fixed inset-0 z-50 flex items-center justify-center" *ngIf="showModal">
+  <!-- Overlay -->
+  <div class="absolute inset-0 bg-black bg-opacity-60" (click)="closeModal()"></div>
+  <!-- Modal -->
+  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-xl mx-4 border border-gray-200 animate-fade-in">
+    <div class="flex items-center justify-between px-6 py-4 border-b">
+      <h2 class="text-2xl font-bold text-gray-800">Advanced Filter</h2>
+      <button (click)="closeModal()" class="text-3xl text-gray-400 hover:text-gray-600 transition font-bold focus:outline-none">&times;</button>
     </div>
-    <div class="modal-body">
-      <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
-        <div class="form-group">
-          <label for="logical-operator">Logical Operator</label>
-          <select id="logical-operator" formControlName="logicalOperator">
+    <div class="px-6 py-4">
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="space-y-6">
+        <div class="flex flex-col gap-2">
+          <label for="logical-operator" class="text-sm font-medium text-gray-700">Logical Operator</label>
+          <select id="logical-operator" formControlName="logicalOperator"
+            class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
             <option value="and">AND</option>
             <option value="or">OR</option>
           </select>
         </div>
-        <div formArrayName="filters">
-          <div *ngFor="let filter of filters.controls; let i = index" [formGroupName]="i" class="filter-row">
-            <input type="text" formControlName="field" placeholder="Field">
-            <select formControlName="operator">
+        <div formArrayName="filters" class="space-y-4">
+          <div *ngFor="let filter of filters.controls; let i = index" [formGroupName]="i"
+            class="flex flex-wrap gap-2 items-center bg-gray-50 p-3 rounded-md shadow">
+            <input type="text" formControlName="field" placeholder="Field"
+              class="flex-1 rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 px-2 py-1" />
+            <select formControlName="operator"
+              class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 px-2 py-1">
               <option value="eq">Equals</option>
               <option value="ne">Not Equals</option>
               <option value="like">Like</option>
@@ -29,12 +37,17 @@
               <option value="null">Is Null</option>
               <option value="notnull">Is Not Null</option>
             </select>
-            <input type="text" formControlName="value" placeholder="Value">
-            <button type="button" (click)="removeFilter(i)">Remove</button>
+            <input type="text" formControlName="value" placeholder="Value"
+              class="flex-1 rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 px-2 py-1" />
+            <button type="button" (click)="removeFilter(i)"
+              class="text-red-500 hover:text-red-700 px-2 py-1 rounded transition">Remove</button>
           </div>
         </div>
-        <button type="button" (click)="addFilter()">Add Filter</button>
-        <button type="submit">Apply Filters</button>
+        <div class="flex gap-2 justify-end">
+          <button type="button" (click)="addFilter()"
+            class="bg-blue-100 text-blue-700 px-4 py-2 rounded hover:bg-blue-200 transition shadow">Add Filter</button>
+          <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition shadow font-semibold">Apply Filters</button>
+        </div>
       </form>
     </div>
   </div>

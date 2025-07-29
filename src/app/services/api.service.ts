@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
@@ -71,6 +72,18 @@ export class ApiService {
         map(response => response && response.data ? response.data : { content: [], last: true, totalPages: 0, totalElements: 0, size: 0, number: 0, sort: null, first: true, numberOfElements: 0, empty: true, pageable: null }),
         catchError(this.handleError)
       );
+  }
+
+    /**
+   * Updates the presence status (PRESENT/ABSENT) for a pupil by ID.
+   */
+  updatePresenceStatus(presenceId: number, status: 'PRESENT' | 'ABSENT'): Observable<ApiResponse<any>> {
+    return this.http.patch<ApiResponse<any>>(
+      `${this.baseUrl}/site-entry-presences/${presenceId}/status`,
+      { status },
+    ).pipe(
+      catchError(this.handleError)
+    );
   }
   
   private handleError(error: any) {

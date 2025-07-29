@@ -15,28 +15,103 @@
       <tbody id="table-body" class="bg-white divide-y divide-gray-200">
         <!-- Entr    y View: Loop over the type-safe 'entryData' getter -->
         <ng-container *ngIf="view === 'entry'">
-          <tr class="hover:bg-gray-50" *ngFor="let item of entryData">
+          <tr class="hover:bg-gray-50" *ngFor="let item of entryData; let i = index">
             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ item.presence.pupilName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.parentName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.session.moduleName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.site.name || 'N/A' }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.reservationDate | date:'shortTime' }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <span [ngClass]="['px-2', 'inline-flex', 'text-xs', 'leading-5', 'font-semibold', 'rounded-full', getStatusClass(item.presence.status)]">
-                {{ item.presence.status }}
-              </span>
+              <label class="flex items-center cursor-pointer">
+                <div class="relative">
+                  <input type="checkbox"
+                    class="sr-only"
+                    [checked]="item.presence.status === 'PRESENT'"
+                    (change)="togglePresence(item)">
+                  <div [ngClass]="{
+                    'block w-10 h-6 rounded-full': true,
+                    'bg-green-400': item.presence.status === 'PRESENT',
+                    'bg-red-500': item.presence.status !== 'PRESENT'
+                  }"></div>
+                  <div [ngClass]="{
+                    'dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition': true,
+                    'translate-x-4': item.presence.status === 'PRESENT'
+                  }"></div>
+                </div>
+                <span class="ml-3 text-xs font-semibold"
+                  [ngClass]="item.presence.status === 'PRESENT' ? 'text-green-700' : 'text-red-500'">
+                  {{ item.presence.status === 'PRESENT' ? 'Present' : 'Absent' }}
+                </span>
+              </label>
+            </td>
+            <!-- Supplementary Info editable field -->
+            <td class="px-6 py-4 whitespace-nowrap text-sm">
+              <ng-container *ngIf="editingField?.row !== i || editingField?.field !== 'supplementaryInfo'; else editSuppInfo">
+                <span (click)="startEdit(i, 'supplementaryInfo', item.supplementaryInfo || '')" class="cursor-pointer hover:underline">{{ item.supplementaryInfo || 'Add info' }}</span>
+              </ng-container>
+              <ng-template #editSuppInfo>
+                <input [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full" />
+                <button (click)="saveEdit(item, 'supplementaryInfo')" class="text-green-600 ml-1"><i class="fas fa-check"></i></button>
+                <button (click)="cancelEdit()" class="text-red-600 ml-1"><i class="fas fa-times"></i></button>
+              </ng-template>
+            </td>
+            <!-- Discipline Report editable field -->
+            <td class="px-6 py-4 whitespace-nowrap text-sm">
+              <ng-container *ngIf="editingField?.row !== i || editingField?.field !== 'disciplineReport'; else editDiscipline">
+                <span (click)="startEdit(i, 'disciplineReport', item.disciplineReport || '')" class="cursor-pointer hover:underline">{{ item.disciplineReport || 'Add report' }}</span>
+              </ng-container>
+              <ng-template #editDiscipline>
+                <input [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full" />
+                <button (click)="saveEdit(item, 'disciplineReport')" class="text-green-600 ml-1"><i class="fas fa-check"></i></button>
+                <button (click)="cancelEdit()" class="text-red-600 ml-1"><i class="fas fa-times"></i></button>
+              </ng-template>
             </td>
           </tr>
         </ng-container>
         
         <!-- Exit View: Loop over the type-safe 'exitData' getter -->
         <ng-container *ngIf="view === 'exit'">
-          <tr *ngFor="let item of exitData">
+          <tr *ngFor="let item of exitData; let i = index">
             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ item.presence.pupilName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.exitNotes || 'N/A' }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.session.moduleName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.site.name || 'N/A' }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.reservationDate | date:'shortTime' }}</td>
+            <!-- Pickup Signature toggle -->
+            <td class="px-6 py-4 whitespace-nowrap text-sm">
+              <label class="flex items-center cursor-pointer">
+                <div class="relative">
+                  <input type="checkbox"
+                    class="sr-only"
+                    [checked]="item.pickupSignatureObtained"
+                    (change)="togglePickupSignature(item)">
+                  <div [ngClass]="{
+                    'block w-10 h-6 rounded-full': true,
+                    'bg-green-400': item.pickupSignatureObtained,
+                    'bg-red-500': !item.pickupSignatureObtained
+                  }"></div>
+                  <div [ngClass]="{
+                    'dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition': true,
+                    'translate-x-4': item.pickupSignatureObtained
+                  }"></div>
+                </div>
+                <span class="ml-3 text-xs font-semibold"
+                  [ngClass]="item.pickupSignatureObtained ? 'text-green-700' : 'text-red-500'">
+                  {{ item.pickupSignatureObtained ? 'Picked Up' : 'Not Picked Up' }}
+                </span>
+              </label>
+            </td>
+            <!-- Lost Items editable field -->
+            <td class="px-6 py-4 whitespace-nowrap text-sm">
+              <ng-container *ngIf="editingField?.row !== i || editingField?.field !== 'lostItems'; else editLostItems">
+                <span (click)="startEdit(i, 'lostItems', item.lostItems || '')" class="cursor-pointer hover:underline">{{ item.lostItems || 'Add lost items' }}</span>
+              </ng-container>
+              <ng-template #editLostItems>
+                <input [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full" />
+                <button (click)="saveEdit(item, 'lostItems')" class="text-green-600 ml-1"><i class="fas fa-check"></i></button>
+                <button (click)="cancelEdit()" class="text-red-600 ml-1"><i class="fas fa-times"></i></button>
+              </ng-template>
+            </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm">
                <span [ngClass]="['px-2', 'inline-flex', 'text-xs', 'leading-5', 'font-semibold', 'rounded-full', item.idVerified ? 'status-present' : 'status-absent']">
                 {{ item.idVerified ? 'Verified' : 'Not Verified' }}

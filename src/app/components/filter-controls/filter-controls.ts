@@ -10,13 +10,13 @@ import { AdvancedFilterComponent } from '../advanced-filter/advanced-filter';
   standalone: true,
   templateUrl: './filter-controls.html',
   styleUrls: ['./filter-controls.css'],
-  imports: [CommonModule, ReactiveFormsModule]
+  imports: [CommonModule, ReactiveFormsModule, AdvancedFilterComponent]
 })
 export class FilterControlsComponent implements OnInit, OnDestroy {
   @Input() activeView: 'entry' | 'exit' = 'entry';
   @Output() viewChanged = new EventEmitter<'entry' | 'exit'>();
   @Output() filtersChanged = new EventEmitter<any>();
-
+  clicked = false;
   @ViewChild(AdvancedFilterComponent) advancedFilterComponent!: AdvancedFilterComponent;
 
   filterForm: FormGroup;
@@ -78,6 +78,7 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
   }
 
   openAdvancedFilter(): void {
+    console.log('Opening advanced filter modal');
     if (!this.advancedFilterComponent) {
       console.error('AdvancedFilterComponent is not initialized');
       return;

@@ -8,7 +8,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       updateTime: '2025-07-21T08:58:00',
       reservationDate: '2025-08-30',
       pupilName: 'Youssef Ben Ali',
-      present: true,
+      present: false,
       parentName: 'Ahmed Ben Ali',
       lastUpdated: '2025-07-26T15:14:10.089727',
       childId: 1,
@@ -27,7 +27,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
         address: 'Rue de l\'Innovation, Tunis',
         actif: true
       },
-      status: 'PRESENT'
+      status: 'ABSENT'
     },
     supplementaryInfo: 'Arrived on time with parent.',
     disciplineReport: null

@@ -1,4 +1,5 @@
-.modal-overlay {
+@import "tailwindcss";
+/* .modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -28,4 +29,4 @@
   display: flex;
   gap: 10px;
   margin-bottom: 10px;
-}
+} */
