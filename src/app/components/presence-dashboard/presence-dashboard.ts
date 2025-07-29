@@ -22,7 +22,7 @@ import { AdvancedFilterComponent } from '../advanced-filter/advanced-filter';
   imports: [AdvancedFilterComponent, FilterControlsComponent, SummaryCardsComponent, PresenceTableComponent, AiSummaryModal, HttpClientModule, CommonModule]
 })
 export class PresenceDashboardComponent implements OnInit, OnDestroy {
-
+  private soonMinutes = 5;
   private destroy$ = new Subject<void>();
   private page$ = new BehaviorSubject<number>(0);
 
@@ -32,7 +32,7 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
     @Inject(API_SERVICE) private apiService: ApiService,
     public presenceState: PresenceState
   ) { }
-  
+
   openSummaryModal() {
     console.log('[AI Modal] openSummaryModal called.');
     if (this.aiSummaryModal) {
@@ -45,7 +45,7 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
       this.aiSummaryModal.openModal();
     }
   }
-  
+
   get view(): 'entry' | 'exit' {
     let currentView: 'entry' | 'exit' = 'entry';
     this.presenceState.view.subscribe(view => currentView = view).unsubscribe();
@@ -138,6 +138,27 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
 
   setView(view: 'entry' | 'exit'): void {
     this.presenceState.setView(view);
+  }
+
+  onModuleCardSelected(module: string) {
+    // Build filter for module and "starting soon"
+    const now = new Date();
+    const soon = new Date(now.getTime() + this.soonMinutes * 60 * 1000);
+    const request: GenericFilterRequest = { filters: {} };
+    if (!request.filters) request.filters = {};
+
+    request.filters['presence.session.module.title'] = { operator: 'like', values: [module] };
+
+    request.filters['presence.session.date'] = { operator: 'eq', values: [now.toISOString().slice(0, 10)] };
+
+    request.filters['presence.session.startTime'] = {
+      operator: 'between',
+      from: now.toTimeString().slice(0, 8),
+      to: soon.toTimeString().slice(0, 8)
+    };
+
+    this.presenceState.setFilters(request);
+    this.resetData();
   }
 
   onFilterChange(newFilters: any): void {

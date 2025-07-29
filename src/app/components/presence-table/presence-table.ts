@@ -14,6 +14,7 @@ import { InfiniteScrollDirective } from '../../directives/infinite-scroll';
   providers: [DatePipe]
 })
 export class PresenceTableComponent {
+  
   editingField: { row: number, field: string } | null = null;
   editValue: string = '';
 
@@ -77,5 +78,16 @@ export class PresenceTableComponent {
   togglePickupSignature(item: any) {
     item.pickupSignatureObtained = !item.pickupSignatureObtained;
     // TODO: Add API call to persist change
+  }
+
+  /**
+   * Converts a time string (e.g., '09:00:00') to a Date object for use with Angular's date pipe.
+   */
+  parseTimeToDate(time: string): Date | null {
+    if (!time) return null;
+    const [hours, minutes, seconds] = time.split(':').map(Number);
+    const date = new Date();
+    date.setHours(hours, minutes, seconds || 0, 0);
+    return date;
   }
 }

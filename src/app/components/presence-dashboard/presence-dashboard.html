@@ -16,8 +16,8 @@
   <div class="presence-dashboard-content">
     <!-- Summary Cards -->
     <app-summary-cards 
-    [data]="(presenceState.presences | async)!" 
-    
+      [data]="(presenceState.presences | async)!" 
+      (moduleSelected)="onModuleCardSelected($event)"
     ></app-summary-cards>
 
     <!-- Filter Controls -->

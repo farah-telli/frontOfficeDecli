@@ -20,7 +20,7 @@
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.parentName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.session.moduleName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.site.name || 'N/A' }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.reservationDate | date:'shortTime' }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ parseTimeToDate(item.presence.session.startTime) | date:'shortTime' }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm">
               <label class="flex items-center cursor-pointer">
                 <div class="relative">
@@ -76,7 +76,7 @@
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.exitNotes || 'N/A' }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.session.moduleName }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.site.name || 'N/A' }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.reservationDate | date:'shortTime' }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ parseTimeToDate(item.presence.session.endTime) | date:'shortTime' }}</td>
             <!-- Pickup Signature toggle -->
             <td class="px-6 py-4 whitespace-nowrap text-sm">
               <label class="flex items-center cursor-pointer">
