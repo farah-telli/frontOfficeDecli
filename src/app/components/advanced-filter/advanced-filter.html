@@ -13,7 +13,8 @@
         <div class="flex flex-col gap-2">
           <label for="logical-operator" class="text-sm font-medium text-gray-700">Logical Operator</label>
           <select id="logical-operator" formControlName="logicalOperator"
-            class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+            class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+            title="Logical Operator">
             <option value="and">AND</option>
             <option value="or">OR</option>
           </select>
@@ -23,8 +24,9 @@
             class="flex flex-wrap gap-2 items-center bg-gray-50 p-3 rounded-md shadow">
             <input type="text" formControlName="field" placeholder="Field"
               class="flex-1 rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 px-2 py-1" />
-            <select formControlName="operator"
-              class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 px-2 py-1">
+            <select [id]="'operator-' + i" formControlName="operator"
+              class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 px-2 py-1"
+              title="Operator">
               <option value="eq">Equals</option>
               <option value="ne">Not Equals</option>
               <option value="like">Like</option>
