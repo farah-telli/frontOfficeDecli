@@ -1,5 +1,6 @@
 import { SiteEntryPresence, SiteExitPresence, Page } from '../models/presence';
 
+
 export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
   {
     id: 1,
@@ -344,7 +345,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
   }
 ];
 
-export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
+export const MOCK_EXIT_PRESENCES: SiteExitPresence[] =[
   {
     id: 1,
     presence: {

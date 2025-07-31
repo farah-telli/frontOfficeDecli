@@ -50,18 +50,19 @@ export class SummaryCardsComponent implements OnChanges {
     const attendanceMap = new Map<string, number>();
 
     for (const item of this.data) {
-        let sessionDate = item.presence.session.date;
-        let sessionStart = item.presence.session.startTime;
-        let sessionDateTime: Date;
-        if (sessionDate && sessionStart) {
-          sessionDateTime = new Date(sessionDate + 'T' + sessionStart);
-        } else {
-          continue;
-        }
-        if (sessionDateTime > now && sessionDateTime <= fiveMinutesLater) {
-          const currentCount = attendanceMap.get(item.presence.session.moduleName) || 0;
-          attendanceMap.set(item.presence.session.moduleName, currentCount + 1);
-        }
+      const presence = item?.presence;
+      const session = presence?.session;
+      const sessionDate = session?.date;
+      const sessionStart = session?.startTime;
+      if (!sessionDate || !sessionStart) {
+        continue;
+      }
+      const sessionDateTime = new Date(sessionDate + 'T' + sessionStart);
+      // if (sessionDateTime > now && sessionDateTime <= fiveMinutesLater) {
+        const moduleName = session?.moduleName || 'Unknown';
+        const currentCount = attendanceMap.get(moduleName) || 0;
+        attendanceMap.set(moduleName, currentCount + 1);
+      // }
     }
 
     this.summaries = Array.from(attendanceMap.entries()).map(([module, count]) => ({

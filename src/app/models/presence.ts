@@ -2,7 +2,7 @@ export interface ApiResponse<T> {
   success: boolean;
   message: string;
   data: T;
-  error: any;
+  error: string | null;
   timestamp: string;
 }
 
@@ -35,15 +35,9 @@ export interface Presence {
   parentId: number;
   session: ModuleSession;
   site: CoBuildSpaceDTO;
-  status: 'PENDING' | 'PRESENT' | 'ABSENT';
+  status: string;
 }
 
-// public class CoBuildSpaceDTO {
-//     // Getters et Setters
-//     private long spaceId;
-//     private String name;
-//     private String address;
-//     private boolean actif;
 
 export interface CoBuildSpaceDTO {
   spaceId: number;
@@ -55,10 +49,21 @@ export interface CoBuildSpaceDTO {
 // Module Session DTO (Matches presence_managment.dto.ModuleSessionDTO)
 export interface ModuleSession {
   sessionId: number;
-  date: string; 
+  date: string;
   startTime: string;
-  endTime: string; 
+  endTime: string;
   moduleName: string;
+}
+
+// Module Session Presence DTO (Matches presence_managment.dto.ModuleSessionPresenceDTO)
+export interface ModuleSessionPresence {
+  id: number;
+  presence: Presence;
+  participationNotes?: string;
+  performanceRating?: number;
+  behavioralNotes?: string;
+  activitiesCompleted?: boolean;
+  absenceReason?: string;
 }
 
 
@@ -82,8 +87,22 @@ export interface SiteExitPresence {
   pickupSignatureObtained?: boolean;
 }
 
-// --- Filtering Models (Matches presence_managment.utils.filter.*) ---
+// --- Filtering Models ---
 
+// Matches presence_managment.dto.PresenceFilterRequest
+export interface PresenceFilterRequest {
+  childId?: number;
+  parentId?: number;
+  siteId?: number;
+  sessionId?: number;
+  date?: string; // ISO date string
+  present?: boolean;
+  pupilName?: string;
+  parentName?: string;
+  filters?: { [key: string]: any };
+}
+
+// Matches presence_managment.utils.filter.*
 export interface FilterCriteria {
   operator: 'eq' | 'ne' | 'like' | 'gt' | 'lt' | 'gte' | 'lte' | 'between' | 'in' | 'nin' | 'null' | 'notnull';
   values?: any[];
@@ -96,4 +115,6 @@ export interface GenericFilterRequest {
   and?: GenericFilterRequest[];
   or?: GenericFilterRequest[];
   not?: GenericFilterRequest;
+  sortBy?: string;
+  sortDirection?: 'ASC' | 'DESC';
 }

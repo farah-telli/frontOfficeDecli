@@ -36,9 +36,9 @@ export class ApiService {
   /**
    * Gets all site entry presences (paged).
    */
-  getAllEntryPresences(page: number, size: number): Observable<Page<SiteEntryPresence>> {
+  getAllEntryPresences(page: number, size: number): Observable<ApiResponse<Page<SiteEntryPresence>>> {
     const params = new HttpParams().set('page', page.toString()).set('size', size.toString());
-    return this.http.get<Page<SiteEntryPresence>>(`${this.baseUrl}/site-entry-presences`, { params })
+    return this.http.get<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences`, { params })
       .pipe(catchError(this.handleError));
   }
 
@@ -69,9 +69,9 @@ export class ApiService {
   /**
    * Gets entry presences by date (paged).
    */
-  getEntryPresencesByDate(date: string, page: number, size: number): Observable<Page<SiteEntryPresence>> {
+  getEntryPresencesByDate(date: string, page: number, size: number): Observable<ApiResponse<Page<SiteEntryPresence>>> {
     const params = new HttpParams().set('date', date).set('page', page.toString()).set('size', size.toString());
-    return this.http.get<Page<SiteEntryPresence>>(`${this.baseUrl}/site-entry-presences/date`, { params })
+    return this.http.get<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences/date`, { params })
       .pipe(catchError(this.handleError));
   }
 
@@ -79,45 +79,28 @@ export class ApiService {
    * Dynamically filters site entry presence records.
    * This sends a POST request to the /filter endpoint as required by the backend.
    */
-  filterEntryPresences(filter: GenericFilterRequest, page: number, size: number): Observable<Page<SiteEntryPresence>> {
+  filterEntryPresences(filter: GenericFilterRequest, page: number, size: number): Observable<ApiResponse<Page<SiteEntryPresence>>> {
     const params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
 
     return this.http.post<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences/filter`, filter, { params })
-      .pipe(
-        map(response => response && response.data ? response.data : { content: [], last: true, totalPages: 0, totalElements: 0, size: 0, number: 0, sort: null, first: true, numberOfElements: 0, empty: true, pageable: null }),
-        catchError(this.handleError)
-      );
+      .pipe(catchError(this.handleError));
   }
 
   /**
    * Gets entry presences between two dates (paged).
    */
-  getEntryPresencesBetweenDates(startDate: string, endDate: string, page: number, size: number): Observable<Page<SiteEntryPresence>> {
+  getEntryPresencesBetweenDates(startDateTime: string, endDateTime: string, page: number, size: number): Observable<ApiResponse<Page<SiteEntryPresence>>> {
     const params = new HttpParams()
-      .set('startDate', startDate)
-      .set('endDate', endDate)
+      .set('startDateTime', startDateTime)
+      .set('endDateTime', endDateTime)
       .set('page', page.toString())
       .set('size', size.toString());
     return this.http.get<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences/between-dates`, { params })
-      .pipe(
-        map(response => response && response.data ? response.data : { content: [], last: true, totalPages: 0, totalElements: 0, size: 0, number: 0, sort: null, first: true, numberOfElements: 0, empty: true, pageable: null }),
-        catchError(this.handleError)
-      );
+      .pipe(catchError(this.handleError));
   }
 
-  /**
-   * Updates the presence status (PRESENT/ABSENT) for a pupil by ID.
-   */
-  updatePresenceStatus(presenceId: number, status: 'PRESENT' | 'ABSENT'): Observable<ApiResponse<any>> {
-    return this.http.patch<ApiResponse<any>>(
-      `${this.baseUrl}/site-entry-presences/${presenceId}/status`,
-      { status },
-    ).pipe(
-      catchError(this.handleError)
-    );
-  }
 
   // ===================== Site Exit Presence =====================
 
@@ -140,9 +123,9 @@ export class ApiService {
   /**
    * Gets all site exit presences (paged).
    */
-  getAllExitPresences(page: number, size: number): Observable<Page<SiteExitPresence>> {
+  getAllExitPresences(page: number, size: number): Observable<ApiResponse<Page<SiteExitPresence>>> {
     const params = new HttpParams().set('page', page.toString()).set('size', size.toString());
-    return this.http.get<Page<SiteExitPresence>>(`${this.baseUrl}/site-exit-presences`, { params })
+    return this.http.get<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences`, { params })
       .pipe(catchError(this.handleError));
   }
 
@@ -173,41 +156,35 @@ export class ApiService {
   /**
    * Gets exit presences by date (paged).
    */
-  getExitPresencesByDate(date: string, page: number, size: number): Observable<Page<SiteExitPresence>> {
+  getExitPresencesByDate(date: string, page: number, size: number): Observable<ApiResponse<Page<SiteExitPresence>>> {
     const params = new HttpParams().set('date', date).set('page', page.toString()).set('size', size.toString());
-    return this.http.get<Page<SiteExitPresence>>(`${this.baseUrl}/site-exit-presences/date`, { params })
+    return this.http.get<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences/date`, { params })
       .pipe(catchError(this.handleError));
   }
 
   /**
    * Dynamically filters site exit presence records.
    */
-  filterExitPresences(filter: GenericFilterRequest, page: number, size: number): Observable<Page<SiteExitPresence>> {
+  filterExitPresences(filter: GenericFilterRequest, page: number, size: number): Observable<ApiResponse<Page<SiteExitPresence>>> {
     const params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
 
     return this.http.post<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences/filter`, filter, { params })
-      .pipe(
-        map(response => response && response.data ? response.data : { content: [], last: true, totalPages: 0, totalElements: 0, size: 0, number: 0, sort: null, first: true, numberOfElements: 0, empty: true, pageable: null }),
-        catchError(this.handleError)
-      );
+      .pipe(catchError(this.handleError));
   }
 
   /**
    * Gets exit presences between two dates (paged).
    */
-  getExitPresencesBetweenDates(startDate: string, endDate: string, page: number, size: number): Observable<Page<SiteExitPresence>> {
+  getExitPresencesBetweenDates(startDateTime: string, endDateTime: string, page: number, size: number): Observable<ApiResponse<Page<SiteExitPresence>>> {
     const params = new HttpParams()
-      .set('startDate', startDate)
-      .set('endDate', endDate)
+      .set('startDateTime', startDateTime)
+      .set('endDateTime', endDateTime)
       .set('page', page.toString())
       .set('size', size.toString());
     return this.http.get<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences/between-dates`, { params })
-      .pipe(
-        map(response => response && response.data ? response.data : { content: [], last: true, totalPages: 0, totalElements: 0, size: 0, number: 0, sort: null, first: true, numberOfElements: 0, empty: true, pageable: null }),
-        catchError(this.handleError)
-      );
+      .pipe(catchError(this.handleError));
   }
 
   private handleError(error: any) {

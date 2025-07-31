@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { Inject } from '@angular/core';
+import { API_SERVICE } from '../../services/api';
 import { CommonModule } from '@angular/common';
 import { SiteEntryPresence, SiteExitPresence } from '../../models/presence';
 import { DatePipe } from '@angular/common';
@@ -24,19 +25,45 @@ export class PresenceTableComponent {
   @Input() isLoading = false;
   @Output() loadMore = new EventEmitter<void>();
 
-  constructor(private apiService: ApiService) { }
+  constructor(@Inject(API_SERVICE) private apiService: any) { }
 
   startEdit(row: number, field: string, value: string) {
     this.editingField = { row, field };
     this.editValue = value || '';
   }
 
-  saveEdit(item: any, field: string) {
-    item[field] = this.editValue;
-    // TODO: Add API call to persist change
-    this.editingField = null;
-    this.editValue = '';
+saveEdit(item: any, field: string) {
+  let update$: import('rxjs').Observable<any>;
+  if (this.view === 'entry') {
+    // If editing a nested field in presence, update presence object
+    if (field in item.presence) {
+      update$ = this.apiService.updateEntryPresence(item.id, { presence: { ...item.presence, [field]: this.editValue } });
+    } else {
+      update$ = this.apiService.updateEntryPresence(item.id, { [field]: this.editValue });
+    }
+  } else {
+    if (field in item.presence) {
+      update$ = this.apiService.updateExitPresence(item.id, { presence: { ...item.presence, [field]: this.editValue } });
+    } else {
+      update$ = this.apiService.updateExitPresence(item.id, { [field]: this.editValue });
+    }
   }
+
+  update$.subscribe({
+    next: (updated: any) => {
+      if (field in item.presence) {
+        item.presence[field] = this.editValue;
+      } else {
+        item[field] = this.editValue;
+      }
+      this.editingField = null;
+      this.editValue = '';
+    },
+    error: (err: any) => {
+      alert('Failed to update ' + field + ': ' + (err?.message || err));
+    }
+  });
+}
 
   cancelEdit() {
     this.editingField = null;
@@ -67,17 +94,23 @@ export class PresenceTableComponent {
     const newStatus = item.presence.status === 'PRESENT' ? 'ABSENT' : 'PRESENT';
     this.apiService.updatePresenceStatus(item.presence.id, newStatus).subscribe({
       next: () => {
-        item.presence.status = newStatus;
+      item.presence.status = newStatus;
       },
-      error: err => {
-        alert('Failed to update status');
+      error: (err: any) => {
+      alert('Failed to update status: ' + err);
       }
     });
   }
 
   togglePickupSignature(item: any) {
-    item.pickupSignatureObtained = !item.pickupSignatureObtained;
-    // TODO: Add API call to persist change
+    this.apiService.partialUpdateExitPresence(item.id, { pickupSignatureObtained: !item.pickupSignatureObtained }).subscribe({
+      next: () => {
+        item.pickupSignatureObtained = !item.pickupSignatureObtained;
+      },
+      error: (err: any) => {
+        alert('Failed to update pickup signature: ' + err);
+      }
+    });
   }
 
   /**

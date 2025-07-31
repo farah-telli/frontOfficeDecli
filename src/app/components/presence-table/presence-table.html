@@ -50,9 +50,9 @@
                 <span (click)="startEdit(i, 'supplementaryInfo', item.supplementaryInfo || '')" class="cursor-pointer hover:underline">{{ item.supplementaryInfo || 'Add info' }}</span>
               </ng-container>
               <ng-template #editSuppInfo>
-                <input [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full" />
-                <button (click)="saveEdit(item, 'supplementaryInfo')" class="text-green-600 ml-1"><i class="fas fa-check"></i></button>
-                <button (click)="cancelEdit()" class="text-red-600 ml-1"><i class="fas fa-times"></i></button>
+                <input [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full" placeholder="Enter info" title="Supplementary Info" />
+                <button (click)="saveEdit(item, 'supplementaryInfo')" class="text-green-600 ml-1" title="Save" aria-label="Save"><i class="fas fa-check"></i></button>
+                <button (click)="cancelEdit()" class="text-red-600 ml-1" title="Cancel" aria-label="Cancel"><i class="fas fa-times"></i></button>
               </ng-template>
             </td>
             <!-- Discipline Report editable field -->
@@ -61,9 +61,9 @@
                 <span (click)="startEdit(i, 'disciplineReport', item.disciplineReport || '')" class="cursor-pointer hover:underline">{{ item.disciplineReport || 'Add report' }}</span>
               </ng-container>
               <ng-template #editDiscipline>
-                <input [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full" />
-                <button (click)="saveEdit(item, 'disciplineReport')" class="text-green-600 ml-1"><i class="fas fa-check"></i></button>
-                <button (click)="cancelEdit()" class="text-red-600 ml-1"><i class="fas fa-times"></i></button>
+                <input [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full" title="Discipline Report" placeholder="Enter discipline report" />
+                <button (click)="saveEdit(item, 'disciplineReport')" class="text-green-600 ml-1" title="Save" aria-label="Save"><i class="fas fa-check"></i></button>
+                <button (click)="cancelEdit()" class="text-red-600 ml-1" title="Cancel" aria-label="Cancel"><i class="fas fa-times"></i></button>
               </ng-template>
             </td>
           </tr>
@@ -107,9 +107,9 @@
                 <span (click)="startEdit(i, 'lostItems', item.lostItems || '')" class="cursor-pointer hover:underline">{{ item.lostItems || 'Add lost items' }}</span>
               </ng-container>
               <ng-template #editLostItems>
-                <input [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full" />
-                <button (click)="saveEdit(item, 'lostItems')" class="text-green-600 ml-1"><i class="fas fa-check"></i></button>
-                <button (click)="cancelEdit()" class="text-red-600 ml-1"><i class="fas fa-times"></i></button>
+                <input [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full" title="Lost Items" placeholder="Enter lost items" />
+                <button (click)="saveEdit(item, 'lostItems')" class="text-green-600 ml-1" title="Save" aria-label="Save"><i class="fas fa-check"></i></button>
+                <button (click)="cancelEdit()" class="text-red-600 ml-1" title="Cancel" aria-label="Cancel"><i class="fas fa-times"></i></button>
               </ng-template>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm">
