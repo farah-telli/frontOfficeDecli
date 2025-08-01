@@ -91,13 +91,18 @@ saveEdit(item: any, field: string) {
   }
 
   togglePresence(item: SiteEntryPresence) {
-    const newStatus = item.presence.status === 'PRESENT' ? 'ABSENT' : 'PRESENT';
+    if (item.presence.status === 'PENDING') {
+      return;
+    }
+    const newStatus = item.presence.status === 'PRESENT' ? 'absent' : 'present';
     this.apiService.updatePresenceStatus(item.presence.id, newStatus).subscribe({
-      next: () => {
-      item.presence.status = newStatus;
+      next: (response: any) => {
+        if (response && response.success) {
+          item.presence.status = newStatus.toUpperCase();
+        }
       },
       error: (err: any) => {
-      alert('Failed to update status: ' + err);
+        alert('Failed to update status: ' + (err?.message || err));
       }
     });
   }

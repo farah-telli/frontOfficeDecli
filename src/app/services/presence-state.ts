@@ -10,6 +10,7 @@ export class PresenceState {
   private readonly filters$ = new BehaviorSubject<GenericFilterRequest>({});
   private readonly view$ = new BehaviorSubject<'entry' | 'exit'>('entry');
   private readonly loading$ = new BehaviorSubject<boolean>(false);
+  private readonly isFiltered$ = new BehaviorSubject<boolean>(false);
 
   get presences(): Observable<(SiteEntryPresence | SiteExitPresence)[]> {
     return this.presences$.asObservable();
@@ -25,6 +26,10 @@ export class PresenceState {
 
   get loading(): Observable<boolean> {
     return this.loading$.asObservable();
+  }
+
+  get isFiltered(): Observable<boolean> {
+    return this.isFiltered$.asObservable();
   }
 
   setPresences(presences: (SiteEntryPresence | SiteExitPresence)[]): void {
@@ -45,5 +50,9 @@ export class PresenceState {
 
   setLoading(loading: boolean): void {
     this.loading$.next(loading);
+  }
+
+  setFiltered(isFiltered: boolean): void {
+    this.isFiltered$.next(isFiltered);
   }
 }

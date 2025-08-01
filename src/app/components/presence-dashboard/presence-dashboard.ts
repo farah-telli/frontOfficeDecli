@@ -86,35 +86,26 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.presenceState.setView('entry');
-    this.loadInitialData();
 
-    this.presenceState.filters.pipe(
+    combineLatest([this.presenceState.view, this.presenceState.isFiltered, this.presenceState.filters]).pipe(
       tap(() => this.resetData()),
-      switchMap(filters =>
+      switchMap(([view, isFiltered, filters]) =>
         this.page$.pipe(
           switchMap(page => {
             this.presenceState.setLoading(true);
-            const view = this.view;
 
-            if (Object.keys(filters).length === 0) {
-              const today = new Date().toISOString().slice(0, 10);
-              const tomorrow = () => {
-                const date = new Date();
-                date.setDate(date.getDate() + 1);
-                date.setHours(23, 59, 59, 999);
-                return date.toISOString();
-              };
+            if (isFiltered) {
+              if (view === 'entry') {
+                return this.apiService.filterEntryPresences(filters, page, 20);
+              } else {
+                return this.apiService.filterExitPresences(filters, page, 20);
+              }
+            } else {
               if (view === 'entry') {
                 return this.apiService.getEntryPresencesBetweenDates(PRESENCE_DASHBOARD_CONSTANTS.startDate, PRESENCE_DASHBOARD_CONSTANTS.endDate, page, 20);
               } else {
                 return this.apiService.getExitPresencesBetweenDates(PRESENCE_DASHBOARD_CONSTANTS.startDate, PRESENCE_DASHBOARD_CONSTANTS.endDate, page, 20);
               }
-            }
-
-            if (view === 'entry') {
-              return this.apiService.filterEntryPresences(filters, page, 20);
-            } else {
-              return this.apiService.filterExitPresences(filters, page, 20);
             }
           }),
           catchError(() => {
@@ -130,30 +121,6 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
         } else {
           this.presenceState.addPresences(response.data.content as (SiteEntryPresence | SiteExitPresence)[]);
         }
-      }
-      this.presenceState.setLoading(false);
-    });
-  }
-
-  private loadInitialData(): void {
-    this.resetData();
-    this.page$.pipe(
-      switchMap(page => {
-        this.presenceState.setLoading(true);
-        const today = new Date().toISOString().slice(0, 10);
-        if (this.view === 'entry') {
-          return this.apiService.getEntryPresencesBetweenDates(today, today, page, 20);
-        } else {
-          return this.apiService.getExitPresencesBetweenDates(today, today, page, 20);
-        }
-      }),
-      catchError(() => {
-        this.presenceState.setLoading(false);
-        return of({ success: false, message: 'An error occurred', data: { content: [], last: true, totalPages: 0, totalElements: 0, size: 0, number: 0, sort: null, first: true, numberOfElements: 0, empty: true, pageable: null }, error: null, timestamp: new Date().toISOString() });
-      })
-    ).subscribe(response => {
-      if (response.success) {
-        this.presenceState.setPresences(response.data.content as (SiteEntryPresence | SiteExitPresence)[]);
       }
       this.presenceState.setLoading(false);
     });
@@ -200,57 +167,8 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
     this.resetData();
   }
 
-  onFilterChange(newFilters: any): void {
-    const request: GenericFilterRequest = { filters: {} };
-    const now = new Date();
-    now.setMinutes(now.getMinutes() - 10);
-    const nowStr = now.toTimeString().slice(0, 8);
-    if (!request.filters) {
-      request.filters = {};
-    }
-
-    if (newFilters.startDateTime && newFilters.endDateTime) {
-      // Check if date is in YYYY-MM-DD format (no time)
-      const isDateOnly = (dateStr: string) => /^\d{4}-\d{2}-\d{2}$/.test(dateStr);
-
-      let from = newFilters.startDateTime;
-      let to = newFilters.endDateTime;
-
-      if (isDateOnly(from)) {
-        // Set 'from' to current time minus 10 minutes if today, else 00:00:00
-        const todayStr = new Date().toISOString().slice(0, 10);
-        if (from === todayStr) {
-          from = `${from}T${nowStr}`;
-        } else {
-          from = `${from}T00:00:00`;
-        }
-      }
-      if (isDateOnly(to)) {
-        to = `${to}T23:59:59`;
-      }
-
-      request.filters['presence.reservationDate'] = {
-        operator: 'between',
-        from,
-        to
-      };
-    } else {
-      const startDate = new Date();
-      const endDate = new Date(startDate);
-      endDate.setDate(startDate.getDate() + 1);
-      request.filters['presence.reservationDate'] = {
-        operator: 'between',
-        from: `${startDate.toISOString().slice(0, 10)}T${nowStr}`,
-        to: `${endDate.toISOString().slice(0, 10)}T23:59:59`
-      };
-    }
-
-    if (newFilters.location) {
-      request.filters['site.name'] = { operator: 'like', values: [newFilters.location] };
-    }
-    if (newFilters.module) {
-      request.filters['session.module.title'] = { operator: 'like', values: [newFilters.module] };
-    }
-    this.presenceState.setFilters(request);
+  onFilterChange(newFilters: GenericFilterRequest): void {
+    this.presenceState.setFiltered(true);
+    this.presenceState.setFilters(newFilters);
   }
 }

@@ -1,9 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output, OnDestroy, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, OnDestroy, ViewChild, Inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Subject } from 'rxjs';
+import { Subject, Observable } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
+import { GenericFilterRequest } from '../../models/presence';
 import { AdvancedFilterComponent } from '../advanced-filter/advanced-filter';
+import { PresenceState } from '../../services/presence-state';
 
 @Component({
   selector: 'app-filter-controls',
@@ -20,6 +22,8 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
   @ViewChild(AdvancedFilterComponent) advancedFilterComponent!: AdvancedFilterComponent;
 
   filterForm: FormGroup;
+  isDirty = false;
+  isFiltered$: Observable<boolean>;
   private destroy$ = new Subject<void>();
 
   /**
@@ -29,25 +33,65 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
    * 
    * @param fb - An instance of FormBuilder used to create the form group.
    */
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private presenceState: PresenceState) {
     this.filterForm = this.fb.group({
-      startDate: [new Date().toISOString().slice(0, 10)], // Default to today
-      endDate: [new Date().toISOString().slice(0, 10)], // Default to today
+      startDate: [''],
+      endDate: [''],
       location: [''],
       module: ['']
     });
+    this.isFiltered$ = this.presenceState.isFiltered;
   }
 
   ngOnInit(): void {
-    console.log('FilterControlsComponent initialized with activeView:', this.activeView);
     this.filterForm.valueChanges.pipe(
-      debounceTime(400),
+      debounceTime(300),
       takeUntil(this.destroy$)
-    ).subscribe(values => {
-      this.filtersChanged.emit(values);
+    ).subscribe(() => {
+      this.isDirty = true;
     });
+  }
 
-    this.filtersChanged.emit(this.filterForm.value);
+  applyFilters(): void {
+    const formValues = this.filterForm.value;
+    const filterRequest: GenericFilterRequest = { filters: {} };
+
+    let startDate = new Date().toISOString().slice(0, 19);
+    let endDate = new Date(new Date().setDate(new Date().getDate() + 1)).toISOString().slice(0, 19);
+
+    if (formValues.startDate) {
+      startDate = new Date(formValues.startDate).toISOString().slice(0, 19);
+    }
+    if (formValues.endDate) {
+      endDate = new Date(formValues.endDate).toISOString().slice(0, 19);
+    }
+
+    if (filterRequest.filters) {
+      filterRequest.filters['presence.reservationDate'] = {
+        operator: 'between',
+        from: startDate,
+        to: endDate
+      };
+
+      if (formValues.location) {
+        filterRequest.filters['presence.site.address'] = {
+          operator: 'like',
+          values: [`%${formValues.location}%`]
+        };
+      }
+
+      if (formValues.module) {
+        filterRequest.filters['presence.session.moduleName'] = {
+          operator: 'like',
+          values: [`%${formValues.module}%`]
+        };
+      }
+    }
+
+    this.presenceState.setFiltered(true);
+    console.log('Filter Request:', JSON.stringify(filterRequest, null, 2));
+    this.filtersChanged.emit(filterRequest);
+    this.isDirty = false;
   }
 
   /**
@@ -75,6 +119,18 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
 
   changeView(view: 'entry' | 'exit') {
     this.viewChanged.emit(view);
+  }
+
+  resetFilters(): void {
+    this.filterForm.reset({
+      startDate: '',
+      endDate: '',
+      location: '',
+      module: ''
+    });
+    this.presenceState.setFiltered(false);
+    this.presenceState.setFilters({});
+    this.isDirty = false;
   }
 
   openAdvancedFilter(): void {

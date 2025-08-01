@@ -31,7 +31,8 @@
                   <div [ngClass]="{
                     'block w-10 h-6 rounded-full': true,
                     'bg-green-400': item.presence.status === 'PRESENT',
-                    'bg-red-500': item.presence.status !== 'PRESENT'
+                    'bg-red-500': item.presence.status === 'ABSENT',
+                    'bg-gray-400': item.presence.status === 'PENDING'
                   }"></div>
                   <div [ngClass]="{
                     'dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition': true,
@@ -39,8 +40,8 @@
                   }"></div>
                 </div>
                 <span class="ml-3 text-xs font-semibold"
-                  [ngClass]="item.presence.status === 'PRESENT' ? 'text-green-700' : 'text-red-500'">
-                  {{ item.presence.status === 'PRESENT' ? 'Present' : 'Absent' }}
+                  [ngClass]="item.presence.status === 'PRESENT' ? 'text-green-700' : (item.presence.status === 'ABSENT' ? 'text-red-500' : 'text-gray-500')">
+                  {{ item.presence.status === 'PRESENT' ? 'Present' : (item.presence.status === 'ABSENT' ? 'Absent' : 'Pending') }}
                 </span>
               </label>
             </td>
