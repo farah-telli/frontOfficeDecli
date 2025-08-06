@@ -34,4 +34,26 @@ export class TimeIntervalFilter {
 
     this.dateTimeChange.emit({ start: startDate, end: endDate });
   }
+
+  nextInterval() {
+    const { startTime, interval } = this.filterForm.value;
+    const [hours, minutes] = startTime.split(':');
+    
+    const newDate = new Date();
+    newDate.setHours(parseInt(hours, 10), parseInt(minutes, 10) + interval, 0, 0);
+
+    const newStartTime = `${newDate.getHours().toString().padStart(2, '0')}:${newDate.getMinutes().toString().padStart(2, '0')}`;
+    this.filterForm.get('startTime')?.setValue(newStartTime);
+  }
+
+  previousInterval() {
+    const { startTime, interval } = this.filterForm.value;
+    const [hours, minutes] = startTime.split(':');
+    
+    const newDate = new Date();
+    newDate.setHours(parseInt(hours, 10), parseInt(minutes, 10) - interval, 0, 0);
+
+    const newStartTime = `${newDate.getHours().toString().padStart(2, '0')}:${newDate.getMinutes().toString().padStart(2, '0')}`;
+    this.filterForm.get('startTime')?.setValue(newStartTime);
+  }
 }
