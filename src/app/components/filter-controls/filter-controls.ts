@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, OnDestroy, ViewChild, Inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, OnDestroy, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subject, Observable } from 'rxjs';
@@ -24,7 +24,7 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
   filterForm: FormGroup;
   isDirty = false;
   isFiltered$: Observable<boolean>;
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   /**
    * Initializes a new instance of the FilterControlsComponent.
@@ -33,7 +33,7 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
    * 
    * @param fb - An instance of FormBuilder used to create the form group.
    */
-  constructor(private fb: FormBuilder, private presenceState: PresenceState) {
+  constructor(private readonly fb: FormBuilder, private readonly presenceState: PresenceState) {
     this.filterForm = this.fb.group({
       startDate: [''],
       endDate: [''],
@@ -74,16 +74,16 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
       };
 
       if (formValues.location) {
-        filterRequest.filters['presence.site.address'] = {
+        filterRequest.filters['presence.site.name'] = {
           operator: 'like',
-          values: [`%${formValues.location}%`]
+          values: [`${formValues.location}`]
         };
       }
 
       if (formValues.module) {
         filterRequest.filters['presence.session.moduleName'] = {
           operator: 'like',
-          values: [`%${formValues.module}%`]
+          values: [`${formValues.module}`]
         };
       }
     }
@@ -130,6 +130,16 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
     });
     this.presenceState.setFiltered(false);
     this.presenceState.setFilters({});
+    this.isDirty = false;
+  }
+
+  cancelFilters(): void {
+    this.filterForm.reset({
+      startDate: '',
+      endDate: '',
+      location: '',
+      module: ''
+    });
     this.isDirty = false;
   }
 

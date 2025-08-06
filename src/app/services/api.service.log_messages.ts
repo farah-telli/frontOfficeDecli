@@ -18,4 +18,5 @@ export const ApiServiceLogMessages = {
   FILTER_EXIT_PRESENCES: 'filterExitPresences called with filter, page and size:',
   GET_EXIT_PRESENCES_BETWEEN_DATES: 'getExitPresencesBetweenDates called with startDateTime, endDateTime, page and size:',
   MARK_PRESENCE_STATUS: 'markPresenceStatus called with id and status:',
+  GET_CHILD_BY_ID: 'getChildById called with id:',
 };

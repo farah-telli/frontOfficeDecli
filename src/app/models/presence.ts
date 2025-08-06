@@ -1,3 +1,4 @@
+
 export interface ApiResponse<T> {
   success: boolean;
   message: string;
@@ -34,7 +35,7 @@ export interface Presence {
   organizingTeamId?: number;
   parentId: number;
   session: ModuleSession;
-  site: CoBuildSpaceDTO;
+  site: CoBuildSpaceDTO | null;
   status: string;
 }
 

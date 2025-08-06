@@ -18,3 +18,9 @@ export const PRESENCE_DASHBOARD_CONSTANTS = {
     startDate: today(),
     endDate: tomorrow(),
 };
+
+export const PAGE_SIZE=20;
+
+export const TABLE_HEADERS_ENTRY=['Child Name', 'Parent Name', 'Module', 'Status', 'Location', 'Entry Time', 'supplementary information', 'report'];
+
+export const TABLE_HEADERS_EXIT=['Child Name', 'Pickup Person', 'Module', 'Location', 'Exit Time', 'ID Verified'];

@@ -24,8 +24,16 @@
     <app-filter-controls [activeView]="(presenceState.view | async)!" (viewChanged)="setView($event)" (filtersChanged)="onFilterChange($event)">
     </app-filter-controls>
 
+    <!-- Time Interval Filter -->
+    <app-time-interval-filter (dateTimeChange)="onDateTimeChange($event)"></app-time-interval-filter>
+
     <!-- Presence Table -->
-    <app-presence-table [view]="(presenceState.view | async)!" [headers]="headers" [data]="(presenceState.presences | async)!" [isLoading]="(presenceState.loading | async)!"
+    <app-presence-table 
+      [view]="(presenceState.view | async)!" 
+      [headers]="headers" 
+      [data]="(presenceState.presences | async)!" 
+      [isLoading]="(presenceState.loading | async)!"
+      [isLoadingMore]="loadingMore"
       (loadMore)="loadMoreData()">
     </app-presence-table>
   </div>

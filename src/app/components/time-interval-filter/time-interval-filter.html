@@ -1,0 +1,14 @@
+<div class="time-interval-filter" [formGroup]="filterForm">
+  <div class="form-group">
+    <label for="date">Date</label>
+    <input type="date" id="date" formControlName="date" class="form-control">
+  </div>
+  <div class="form-group">
+    <label for="startTime">Start Time</label>
+    <input type="time" id="startTime" formControlName="startTime" class="form-control">
+  </div>
+  <div class="form-group">
+    <label for="interval">Interval (minutes)</label>
+    <input type="number" id="interval" formControlName="interval" class="form-control">
+  </div>
+</div>

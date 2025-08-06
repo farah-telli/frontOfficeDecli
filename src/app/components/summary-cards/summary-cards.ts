@@ -1,6 +1,7 @@
 import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { SiteEntryPresence } from '../../models/presence';
 import { CommonModule } from '@angular/common';
+// import { TIME_LIMIT } from './summary-cards-constant';
 
 interface ModuleSummary {
   module: string;
@@ -14,6 +15,7 @@ interface ModuleSummary {
   imports: [CommonModule]
 })
 export class SummaryCardsComponent implements OnChanges {
+
   @Input() data: SiteEntryPresence[] = [];
 
   @Output() moduleSelected = new EventEmitter<string>();
@@ -45,8 +47,6 @@ export class SummaryCardsComponent implements OnChanges {
       return;
     }
 
-    const now = new Date();
-    const fiveMinutesLater = new Date(now.getTime() + 5 * 60 * 1000);
     const attendanceMap = new Map<string, number>();
 
     for (const item of this.data) {
@@ -58,10 +58,10 @@ export class SummaryCardsComponent implements OnChanges {
         continue;
       }
       const sessionDateTime = new Date(sessionDate + 'T' + sessionStart);
-      // if (sessionDateTime > now && sessionDateTime <= fiveMinutesLater) {
-        const moduleName = session?.moduleName || 'Unknown';
-        const currentCount = attendanceMap.get(moduleName) || 0;
-        attendanceMap.set(moduleName, currentCount + 1);
+      // if (sessionDateTime > now && sessionDateTime <= TIME_LIMIT) {
+      const moduleName = session?.moduleName || 'Unknown';
+      const currentCount = attendanceMap.get(moduleName) || 0;
+      attendanceMap.set(moduleName, currentCount + 1);
       // }
     }
 
@@ -72,6 +72,10 @@ export class SummaryCardsComponent implements OnChanges {
   }
 
   onCardClick(module: string) {
+    this.moduleSelected.emit(module);
+  }
+
+  onCardKeyDown(module: string) {
     this.moduleSelected.emit(module);
   }
 }

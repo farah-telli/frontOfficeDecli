@@ -1,73 +1,100 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, Inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Inject } from '@angular/core';
 import { API_SERVICE } from '../../services/api';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { SiteEntryPresence, SiteExitPresence } from '../../models/presence';
-import { DatePipe } from '@angular/common';
 import { InfiniteScrollDirective } from '../../directives/infinite-scroll';
+import { ChildInfoComponent } from '../child-info/child-info';
 
 @Component({
   selector: 'app-presence-table',
   standalone: true,
   templateUrl: './presence-table.html',
-  imports: [CommonModule, DatePipe, InfiniteScrollDirective, FormsModule],
+  imports: [CommonModule, DatePipe, InfiniteScrollDirective, FormsModule, ChildInfoComponent],
   providers: [DatePipe]
 })
 export class PresenceTableComponent {
-  
-  editingField: { row: number, field: string } | null = null;
+
+  isModalVisible = false;
+  editingItem: any = null;
+  editingField: string | null = null;
   editValue: string = '';
+  originalEditValue: string = '';
+  selectedChild: number | null = null;
+  isChildInfoVisible = false;
 
   @Input() data: (SiteEntryPresence | SiteExitPresence)[] = [];
   @Input() headers: string[] = [];
   @Input() view: 'entry' | 'exit' = 'entry';
   @Input() isLoading = false;
+  @Input() isLoadingMore = false;
   @Output() loadMore = new EventEmitter<void>();
 
-  constructor(@Inject(API_SERVICE) private apiService: any) { }
+  constructor(@Inject(API_SERVICE) private readonly apiService: any) { }
 
-  startEdit(row: number, field: string, value: string) {
-    this.editingField = { row, field };
-    this.editValue = value || '';
+  openEditModal(item: any, field: string, value: string) {
+    this.editingItem = item;
+    this.editingField = field;
+    this.editValue = value;
+    this.originalEditValue = value;
+    this.isModalVisible = true;
   }
 
-saveEdit(item: any, field: string) {
-  let update$: import('rxjs').Observable<any>;
-  if (this.view === 'entry') {
-    // If editing a nested field in presence, update presence object
-    if (field in item.presence) {
-      update$ = this.apiService.updateEntryPresence(item.id, { presence: { ...item.presence, [field]: this.editValue } });
-    } else {
-      update$ = this.apiService.updateEntryPresence(item.id, { [field]: this.editValue });
-    }
-  } else {
-    if (field in item.presence) {
-      update$ = this.apiService.updateExitPresence(item.id, { presence: { ...item.presence, [field]: this.editValue } });
-    } else {
-      update$ = this.apiService.updateExitPresence(item.id, { [field]: this.editValue });
-    }
-  }
-
-  update$.subscribe({
-    next: (updated: any) => {
-      if (field in item.presence) {
-        item.presence[field] = this.editValue;
-      } else {
-        item[field] = this.editValue;
-      }
-      this.editingField = null;
-      this.editValue = '';
-    },
-    error: (err: any) => {
-      alert('Failed to update ' + field + ': ' + (err?.message || err));
-    }
-  });
-}
-
-  cancelEdit() {
+  closeEditModal() {
+    this.isModalVisible = false;
+    this.editingItem = null;
     this.editingField = null;
     this.editValue = '';
+    this.originalEditValue = '';
+  }
+
+  saveEdit() {
+    if (!this.editingItem || !this.editingField) {
+      return;
+    }
+
+    const item = this.editingItem;
+    const field = this.editingField;
+    const newValue = this.editValue;
+    const originalValue = this.originalEditValue;
+
+    // Optimistic UI Update
+    if (field in item.presence) {
+      item.presence[field] = newValue;
+    } else {
+      item[field] = newValue;
+    }
+
+    this.closeEditModal();
+
+    let update$: import('rxjs').Observable<any>;
+    if (this.view === 'entry') {
+      if (field in item.presence) {
+        update$ = this.apiService.updateEntryPresence(item.id, { presence: { ...item.presence, [field]: newValue } });
+      } else {
+        // Update entry presence without presence field
+        update$ = this.apiService.updateEntryPresence(item.id, { [field]: newValue });
+      }
+    } else {
+      if (field in item.presence) {
+        update$ = this.apiService.updateExitPresence(item.id, { presence: { ...item.presence, [field]: newValue } });
+      } else {
+        // Update exit presence without presence field
+        update$ = this.apiService.updateExitPresence(item.id, { [field]: newValue });
+      }
+    }
+
+    update$.subscribe({
+      error: (err: any) => {
+        // Revert on failure
+        if (field in item.presence) {
+          item.presence[field] = originalValue;
+        } else {
+          item[field] = originalValue;
+        }
+        alert('Failed to update ' + field + ': ' + (err?.message || err));
+      }
+    });
   }
 
   onScroll(): void {
@@ -94,26 +121,44 @@ saveEdit(item: any, field: string) {
     if (item.presence.status === 'PENDING') {
       return;
     }
-    const newStatus = item.presence.status === 'PRESENT' ? 'absent' : 'present';
-    this.apiService.updatePresenceStatus(item.presence.id, newStatus).subscribe({
+
+    const originalStatus = item.presence.status;
+    const newStatus = originalStatus === 'PRESENT' ? 'ABSENT' : 'PRESENT';
+
+    // Optimistic UI update
+    item.presence.status = newStatus;
+
+    this.apiService.updatePresenceStatus(item.presence.id, newStatus.toLowerCase()).subscribe({
       next: (response: any) => {
-        if (response && response.success) {
-          item.presence.status = newStatus.toUpperCase();
+        if (!response?.success) {
+          // Revert on failure
+          item.presence.status = originalStatus;
+          alert('Failed to update status: ' + (response?.message || 'Unknown error'));
         }
+        // On success, do nothing as UI is already updated
       },
       error: (err: any) => {
+        // Revert on error
+        item.presence.status = originalStatus;
         alert('Failed to update status: ' + (err?.message || err));
       }
     });
   }
 
   togglePickupSignature(item: any) {
-    this.apiService.partialUpdateExitPresence(item.id, { pickupSignatureObtained: !item.pickupSignatureObtained }).subscribe({
-      next: () => {
-        item.pickupSignatureObtained = !item.pickupSignatureObtained;
+    const originalValue = item.pickupSignatureObtained;
+    item.pickupSignatureObtained = !originalValue;
+
+    this.apiService.partialUpdateExitPresence(item.id, { pickupSignatureObtained: item.pickupSignatureObtained }).subscribe({
+      next: (response: any) => {
+        if (!response?.success) {
+          item.pickupSignatureObtained = originalValue;
+          alert('Failed to update pickup signature: ' + (response?.message || 'Unknown error'));
+        }
       },
       error: (err: any) => {
-        alert('Failed to update pickup signature: ' + err);
+        item.pickupSignatureObtained = originalValue;
+        alert('Failed to update pickup signature: ' + (err?.message || err));
       }
     });
   }
@@ -127,5 +172,15 @@ saveEdit(item: any, field: string) {
     const date = new Date();
     date.setHours(hours, minutes, seconds || 0, 0);
     return date;
+  }
+
+  showChildInfo(item: SiteEntryPresence) {
+    this.selectedChild = item.presence.childId;
+    this.isChildInfoVisible = true;
+  }
+
+  closeChildInfo() {
+    this.isChildInfoVisible = false;
+    this.selectedChild = null;
   }
 }

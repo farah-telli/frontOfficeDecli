@@ -6,7 +6,7 @@ import { Directive, ElementRef, EventEmitter, HostListener, Output } from '@angu
 export class InfiniteScrollDirective {
   @Output() scrolledToEnd = new EventEmitter<void>();
 
-  constructor(private el: ElementRef) {}
+  constructor(private readonly el: ElementRef) {}
 
   @HostListener('scroll', ['$event'])
   onScroll(event: Event) {

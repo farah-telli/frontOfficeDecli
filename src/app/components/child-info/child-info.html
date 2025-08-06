@@ -1,0 +1,21 @@
+<div class="modal-overlay" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="close-button" (click)="onClose()">X</button>
+    <div *ngIf="child">
+      <h2>{{ child.firstName }} {{ child.lastName }}</h2>
+      <p><strong>Age:</strong> {{ child.age }}</p>
+      <div *ngIf="child.parent">
+        <h3>Parent Information</h3>
+        <p><strong>Name:</strong> {{ child.parent.firstName }} {{ child.parent.lastName }}</p>
+        <p><strong>Email:</strong> {{ child.parent.email }}</p>
+        <p *ngIf="child.parent.phoneNumber"><strong>Phone:</strong> {{ child.parent.phoneNumber }}</p>
+      </div>
+      <div *ngIf="child.inscription">
+        <h3>Inscription Details</h3>
+        <p><strong>Inscription Date:</strong> {{ child.inscription.dateInscription | date: 'mediumDate' }}</p>
+        <p><strong>Expiration Date:</strong> {{ child.inscription.dateExpiration | date: 'mediumDate' }}</p>
+        <p><strong>Status:</strong> <span [ngClass]="getStatusClass(child.inscription.statusInscription)">{{ child.inscription.statusInscription }}</span></p>
+      </div>
+    </div>
+  </div>
+</div>

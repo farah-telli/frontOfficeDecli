@@ -3,7 +3,7 @@
   
   <div *ngIf="summaries.length > 0; else noData" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
     <!-- Loop through the calculated summaries and create a card for each -->
-    <div *ngFor="let summary of summaries" class="card p-5 flex items-center justify-between cursor-pointer" (click)="onCardClick(summary.module)">
+    <div *ngFor="let summary of summaries" class="card p-5 flex items-center justify-between cursor-pointer" (click)="onCardClick(summary.module)" (keydown)="onCardKeyDown(summary.module)">
       <div>
         <p class="text-sm font-medium text-gray-500">{{ summary.module }}</p>
         <p class="text-3xl font-bold text-gray-800">{{ summary.count }}</p>

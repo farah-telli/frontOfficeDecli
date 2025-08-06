@@ -4,8 +4,8 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { GenericFilterRequest, SiteEntryPresence, SiteExitPresence, Page, ApiResponse } from '../models/presence';
-import { map } from 'rxjs/operators';
 import { ApiServiceLogMessages } from './api.service.log_messages';
+import { Child } from '../models/child';
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +13,7 @@ import { ApiServiceLogMessages } from './api.service.log_messages';
 export class ApiService {
   private readonly baseUrl = `${environment.apiUrl}`;
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   // =====================  Presence =====================
   
@@ -278,6 +278,17 @@ export class ApiService {
       );
   }
 
+  // ===================== Child information =====================
+
+  /*
+  *Get child information by ID.
+  */
+  getChildById(id: number): Observable<ApiResponse<Child>> {
+    this.log(ApiServiceLogMessages.GET_CHILD_BY_ID, { id });
+    return this.http.get<ApiResponse<Child>>(`${this.baseUrl}/children/${id}`)
+  }
+
+
   private handleError(error: any) {
     let errorMsg = 'An error occurred with the API request.';
     if (error.error instanceof ErrorEvent) {
@@ -286,7 +297,7 @@ export class ApiService {
       errorMsg = `Server returned code ${error.status}: ${error.statusText || ''}`;
       if (error.error && typeof error.error === 'string') {
         errorMsg += ` - ${error.error}`;
-      } else if (error.error && error.error.message) {
+      } else if (error.error?.message) {
         errorMsg += ` - ${error.error.message}`;
       }
     }

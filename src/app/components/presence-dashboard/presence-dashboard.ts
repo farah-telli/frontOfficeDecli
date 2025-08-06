@@ -2,34 +2,39 @@ import { Component, OnInit, OnDestroy, ViewChild, Inject } from '@angular/core';
 import { API_SERVICE } from '../../services/api';
 import { ApiService } from '../../services/api.service';
 import { PresenceState } from '../../services/presence-state';
-import { SiteEntryPresence, SiteExitPresence, GenericFilterRequest, FilterCriteria } from '../../models/presence';
+import { SiteEntryPresence, SiteExitPresence, GenericFilterRequest } from '../../models/presence';
 import { Subject, of, BehaviorSubject, combineLatest } from 'rxjs';
 import { switchMap, tap, catchError } from 'rxjs/operators';
 import { FilterControlsComponent } from '../filter-controls/filter-controls';
 import { SummaryCardsComponent } from '../summary-cards/summary-cards';
 import { PresenceTableComponent } from '../presence-table/presence-table';
 import { AiSummaryModal } from '../ai-summary-modal/ai-summary-modal';
-import {PRESENCE_DASHBOARD_CONSTANTS} from './presence-dashboard.constant';
+import {PRESENCE_DASHBOARD_CONSTANTS, PAGE_SIZE, TABLE_HEADERS_ENTRY, TABLE_HEADERS_EXIT} from './presence-dashboard.constant';
 import { HttpClientModule } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { AdvancedFilterComponent } from '../advanced-filter/advanced-filter';
+import { TimeIntervalFilter } from '../time-interval-filter/time-interval-filter';
 
 @Component({
   selector: 'app-presence-dashboard',
   standalone: true,
   templateUrl: './presence-dashboard.html',
   styleUrls: ['./presence-dashboard.css'],
-  imports: [AdvancedFilterComponent, FilterControlsComponent, SummaryCardsComponent, PresenceTableComponent, AiSummaryModal, HttpClientModule, CommonModule]
+  imports: [AdvancedFilterComponent, FilterControlsComponent, SummaryCardsComponent, PresenceTableComponent, AiSummaryModal, HttpClientModule, CommonModule, TimeIntervalFilter]
 })
 export class PresenceDashboardComponent implements OnInit, OnDestroy {
-  private soonMinutes = 5;
-  private destroy$ = new Subject<void>();
-  private page$ = new BehaviorSubject<number>(0);
+  private readonly soonMinutes = 5;
+  private readonly destroy$ = new Subject<void>();
+  private readonly page$ = new BehaviorSubject<number>(0);
+  private readonly startDate$ = new BehaviorSubject<string>(PRESENCE_DASHBOARD_CONSTANTS.startDate);
+  private readonly endDate$ = new BehaviorSubject<string>(PRESENCE_DASHBOARD_CONSTANTS.endDate);
+  private isLastPage = false;
+  public loadingMore = false;
 
   @ViewChild('aiSummaryModal') aiSummaryModal!: AiSummaryModal;
 
   constructor(
-    @Inject(API_SERVICE) private apiService: ApiService,
+    @Inject(API_SERVICE) private readonly apiService: ApiService,
     public presenceState: PresenceState
   ) { }
 
@@ -80,31 +85,31 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
 
   get headers(): string[] {
     return this.view === 'entry'
-      ? ['Child Name', 'Parent Name', 'Module', 'Location', 'Entry Time', 'Status']
-      : ['Child Name', 'Pickup Person', 'Module', 'Location', 'Exit Time', 'ID Verified'];
+      ? TABLE_HEADERS_ENTRY
+      : TABLE_HEADERS_EXIT;
   }
 
   ngOnInit(): void {
     this.presenceState.setView('entry');
 
-    combineLatest([this.presenceState.view, this.presenceState.isFiltered, this.presenceState.filters]).pipe(
+    combineLatest([this.presenceState.view, this.presenceState.isFiltered, this.presenceState.filters, this.startDate$, this.endDate$]).pipe(
       tap(() => this.resetData()),
-      switchMap(([view, isFiltered, filters]) =>
+      switchMap(([view, isFiltered, filters, startDate, endDate]) =>
         this.page$.pipe(
           switchMap(page => {
             this.presenceState.setLoading(true);
 
             if (isFiltered) {
               if (view === 'entry') {
-                return this.apiService.filterEntryPresences(filters, page, 20);
+                return this.apiService.filterEntryPresences(filters, page, PAGE_SIZE);
               } else {
-                return this.apiService.filterExitPresences(filters, page, 20);
+                return this.apiService.filterExitPresences(filters, page, PAGE_SIZE);
               }
             } else {
               if (view === 'entry') {
-                return this.apiService.getEntryPresencesBetweenDates(PRESENCE_DASHBOARD_CONSTANTS.startDate, PRESENCE_DASHBOARD_CONSTANTS.endDate, page, 20);
+                return this.apiService.getEntryPresencesBetweenDates(startDate, endDate, page, 20);
               } else {
-                return this.apiService.getExitPresencesBetweenDates(PRESENCE_DASHBOARD_CONSTANTS.startDate, PRESENCE_DASHBOARD_CONSTANTS.endDate, page, 20);
+                return this.apiService.getExitPresencesBetweenDates(startDate, endDate, page, 20);
               }
             }
           }),
@@ -116,6 +121,7 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
       ),
     ).subscribe(response => {
       if (response.success) {
+        this.isLastPage = response.data.last;
         if (this.page$.value === 0) {
           this.presenceState.setPresences(response.data.content as (SiteEntryPresence | SiteExitPresence)[]);
         } else {
@@ -123,6 +129,7 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
         }
       }
       this.presenceState.setLoading(false);
+      this.loadingMore = false;
     });
   }
 
@@ -134,12 +141,14 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
   private resetData(): void {
     this.presenceState.setPresences([]);
     this.page$.next(0);
+    this.isLastPage = false;
   }
 
   loadMoreData(): void {
-    let loading = false;
-    this.presenceState.loading.subscribe(l => loading = l).unsubscribe();
-    if (loading) return;
+    if (this.isLoading || this.isLastPage || this.loadingMore) {
+      return;
+    }
+    this.loadingMore = true;
     this.page$.next(this.page$.value + 1);
   }
 
@@ -147,28 +156,34 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
     this.presenceState.setView(view);
   }
 
-  onModuleCardSelected(module: string) {
-    const now = new Date();
-    const soon = new Date(now.getTime() + this.soonMinutes * 60 * 1000);
-    const request: GenericFilterRequest = { filters: {} };
-    if (!request.filters) request.filters = {};
-
-    request.filters['presence.session.module.title'] = { operator: 'like', values: [module] };
-
-    request.filters['presence.session.date'] = { operator: 'eq', values: [now.toISOString().slice(0, 10)] };
-
-    request.filters['presence.session.startTime'] = {
-      operator: 'between',
-      from: now.toTimeString().slice(0, 8),
-      to: soon.toTimeString().slice(0, 8)
+  onModuleCardSelected(module: string): void {
+    const request: GenericFilterRequest = {
+      filters: {
+        'presence.session.module.title': {
+          operator: 'like',
+          values: [module],
+        },
+        'presence.reservationDate': {
+          operator: 'between',
+          from: PRESENCE_DASHBOARD_CONSTANTS.startDate,
+          to: PRESENCE_DASHBOARD_CONSTANTS.endDate
+        },
+      },
     };
-
-    this.presenceState.setFilters(request);
-    this.resetData();
+    this.onFilterChange(request);
   }
 
   onFilterChange(newFilters: GenericFilterRequest): void {
     this.presenceState.setFiltered(true);
     this.presenceState.setFilters(newFilters);
+  }
+
+  onDateTimeChange({ start, end }: { start: Date, end: Date }): void {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const formattedStart = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}T${pad(start.getHours())}:${pad(start.getMinutes())}:${pad(start.getSeconds())}`;
+    const formattedEnd = `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}T${pad(end.getHours())}:${pad(end.getMinutes())}:${pad(end.getSeconds())}`;
+
+    this.startDate$.next(formattedStart);
+    this.endDate$.next(formattedEnd);
   }
 }

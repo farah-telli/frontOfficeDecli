@@ -1,0 +1,10 @@
+{
+    "name": "DecliTech Angular application",
+	"build": {
+		"dockerfile": "Dockerfile",
+		"context": ".."
+	},
+    "mounts": [
+        "source=vscode-extensions,target=/root/.vscode-server/extensions,type=volume"
+    ]
+}
