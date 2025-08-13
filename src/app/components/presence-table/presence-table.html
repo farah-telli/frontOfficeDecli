@@ -1,162 +1,168 @@
 <div class="card overflow-hidden">
+  <div class="flex justify-between items-center p-4">
+    <!-- <div>
+      <label for="sort-mode" class="block text-sm font-medium text-gray-700">Sort Mode</label>
+      <div class="mt-1 flex items-center">
+        <span class="mr-2 text-sm text-gray-500">Client</span>
+        <label class="relative inline-flex items-center cursor-pointer" for="sortModeToggle">
+          <input id="sortModeToggle" type="checkbox" [(ngModel)]="isServerSort" class="sr-only peer" title="Sort Mode">
+          <div
+            class="w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600">
+          </div>
+        </label>
+        <span class="ml-2 text-sm text-gray-500">Server</span>
+      </div>
+    </div> -->
+  </div>
   <div appInfiniteScroll (scrolledToEnd)="onScroll()" class="overflow-x-auto">
     <table class="min-w-full divide-y divide-gray-200">
       <thead id="table-head" class="table-header">
         <tr>
-          <th *ngFor="let header of headers" scope="col"
-            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-            {{ header }}
-          </th>
+          @for (header of displayedHeaders; track header) {
+            <th scope="col"
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <button (click)="onSortChange(header)">
+                {{ header }}
+                <i class="fas" [ngClass]="{
+                  'fa-sort': sortColumn !== header,
+                  'fa-sort-up': sortColumn === header && sortDirection === 'ASC',
+                  'fa-sort-down': sortColumn === header && sortDirection === 'DESC'
+                }"></i>
+              </button>
+            </th>
+          }
         </tr>
       </thead>
       <tbody id="table-body" class="bg-white divide-y divide-gray-200">
-        <!-- Entry    y View: Loop over the type-safe 'entryData' getter -->
-        <ng-container *ngIf="view === 'entry'">
+        <!-- Entry View: Loop over the type-safe 'entryData' getter -->
+        @if (view === 'entry') {
+        <ng-container>
           <tr class="hover:bg-gray-50" *ngFor="let item of entryData; let i = index">
-            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 flex items-center gap-2">
-              <span>{{ item.presence.pupilName }}</span>
-              <button type="button"
-                class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-700 transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-300"
-                (click)="showChildInfo(item)" title="View more information about {{ item.presence.pupilName }}">
-                <i class="fas fa-info-circle mr-1"></i> More Info
-              </button>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.parentName }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.session.moduleName }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <label class="flex items-center cursor-pointer">
-                <div class="relative">
-                  <input type="checkbox" class="sr-only" [checked]="item.presence.status === 'PRESENT'"
-                    (change)="togglePresence(item)">
-                  <div [ngClass]="{
-                    'block w-10 h-6 rounded-full': true,
-                    'bg-green-400': item.presence.status === 'PRESENT',
-                    'bg-red-500': item.presence.status === 'ABSENT',
-                    'bg-gray-400': item.presence.status === 'PENDING'
-                  }"></div>
-                  <div [ngClass]="{
-                    'dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition': true,
-                    'translate-x-4': item.presence.status === 'PRESENT'
-                  }"></div>
-                </div>
-                <span class="ml-3 text-xs font-semibold"
-                  [ngClass]="item.presence.status === 'PRESENT' ? 'text-green-700' : (item.presence.status === 'ABSENT' ? 'text-red-500' : 'text-gray-500')">
-                  {{ item.presence.status === 'PRESENT' ? 'Present' : (item.presence.status === 'ABSENT' ? 'Absent' :
-                  'Pending') }}
-                </span>
-              </label>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.site?.name || 'N/A' }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{
-              parseTimeToDate(item.presence.session.startTime) | date:'shortTime' }}</td>
-            
-            <!-- Supplementary Info editable field -->
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <span (click)="openEditModal(item, 'supplementaryInfo', item.supplementaryInfo || '')"
-                (keydown.enter)="openEditModal(item, 'supplementaryInfo', item.supplementaryInfo || '')"
-                class="cursor-pointer hover:underline">
-                {{ item.supplementaryInfo || 'Add info' }}
-              </span>
-            </td>
-            <!-- Discipline Report editable field -->
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <span (click)="openEditModal(item, 'disciplineReport', item.disciplineReport || '')"
-                (keydown.enter)="openEditModal(item, 'disciplineReport', item.disciplineReport || '')"
-                class="cursor-pointer hover:underline">{{ item.disciplineReport || 'Add report' }}</span>
-            </td>
-            <!-- More Info button -->
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-
-            </td>
+            <ng-container *ngFor="let header of displayedHeaders">
+              <td class="px-6 py-4 whitespace-nowrap text-sm" [ngSwitch]="header">
+                <ng-container *ngSwitchCase="'Child Name'">
+                  <span class="font-medium text-gray-900">{{ item.presence.pupilName }}</span>
+                  <button type="button"
+                    class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-700 transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-300"
+                    (click)="showChildInfo(item.presence.childId)" title="View more information about {{ item.presence.pupilName }}">
+                    <i class="fas fa-info-circle mr-1"></i> More Info
+                  </button>
+                </ng-container>
+                <ng-container *ngSwitchCase="'Parent Name'">{{ item.presence.parentName }}</ng-container>
+                <ng-container *ngSwitchCase="'Module'">{{ item.presence.moduleSession.moduleName }}</ng-container>
+                <ng-container *ngSwitchCase="'Status'">
+                  <label class="flex items-center cursor-pointer">
+                    <div class="relative">
+                      <input type="checkbox" class="sr-only" [checked]="item.presence.status === 'PRESENT'"
+                        (change)="togglePresence(item)">
+                      <div [ngClass]="{
+                        'block w-10 h-6 rounded-full': true,
+                        'bg-green-400': item.presence.status === 'PRESENT',
+                        'bg-red-500': item.presence.status === 'ABSENT',
+                        'bg-gray-400': item.presence.status === 'PENDING'
+                      }"></div>
+                      <div [ngClass]="{
+                        'dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition': true,
+                        'translate-x-4': item.presence.status === 'PRESENT'
+                      }"></div>
+                    </div>
+                    <span class="ml-3 text-xs font-semibold"
+                      [ngClass]="item.presence.status === 'PRESENT' ? 'text-green-700' : (item.presence.status === 'ABSENT' ? 'text-red-500' : 'text-gray-500')">
+                      {{ item.presence.status === 'PRESENT' ? 'Present' : (item.presence.status === 'ABSENT' ? 'Absent' :
+                      'Pending') }}
+                    </span>
+                  </label>
+                </ng-container>
+                <ng-container *ngSwitchCase="'Location'">{{ item.presence.site?.name || 'N/A' }}</ng-container>
+                <ng-container *ngSwitchCase="'Entry Time'">{{
+                  parseTimeToDate(item.presence.moduleSession.startTime) | date:'shortTime' }}</ng-container>
+                <ng-container *ngSwitchCase="'supplementary information'">
+                  <span (click)="openEditModal(item, 'supplementaryInfo', item.supplementaryInfo || '')"
+                    (keydown.enter)="openEditModal(item, 'supplementaryInfo', item.supplementaryInfo || '')"
+                    class="cursor-pointer hover:underline">
+                    {{ item.supplementaryInfo || 'Add info' }}
+                  </span>
+                </ng-container>
+                <ng-container *ngSwitchCase="'report'">
+                  <span (click)="openEditModal(item, 'disciplineReport', item.disciplineReport || '')"
+                    (keydown.enter)="openEditModal(item, 'disciplineReport', item.disciplineReport || '')"
+                    class="cursor-pointer hover:underline">{{ item.disciplineReport || 'Add report' }}</span>
+                </ng-container>
+              </td>
+            </ng-container>
           </tr>
         </ng-container>
-
+        }@else {
         <!-- Exit View: Loop over the type-safe 'exitData' getter -->
-        <ng-container *ngIf="view === 'exit'">
-          <tr *ngFor="let item of exitData; let i = index">
-            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ item.presence.pupilName }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.exitNotes || 'N/A' }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.session.moduleName }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.presence.site?.name || 'N/A' }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{
-              parseTimeToDate(item.presence.session.endTime) | date:'shortTime' }}</td>
-            <!-- Pickup Signature toggle -->
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <label class="flex items-center cursor-pointer">
-                <div class="relative">
-                  <input type="checkbox" class="sr-only" [checked]="item.pickupSignatureObtained"
-                    (change)="togglePickupSignature(item)">
-                  <div [ngClass]="{
-                    'block w-10 h-6 rounded-full': true,
-                    'bg-green-400': item.pickupSignatureObtained,
-                    'bg-red-500': !item.pickupSignatureObtained
-                  }"></div>
-                  <div [ngClass]="{
-                    'dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition': true,
-                    'translate-x-4': item.pickupSignatureObtained
-                  }"></div>
-                </div>
-                <span class="ml-3 text-xs font-semibold"
-                  [ngClass]="item.pickupSignatureObtained ? 'text-green-700' : 'text-red-500'">
-                  {{ item.pickupSignatureObtained ? 'Picked Up' : 'Not Picked Up' }}
-                </span>
-              </label>
-            </td>
-            <!-- Lost Items editable field -->
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <span (click)="openEditModal(item, 'lostItems', item.lostItems || '')"
-                (keydown.enter)="openEditModal(item, 'lostItems', item.lostItems || '')"
-                class="cursor-pointer hover:underline">{{ item.lostItems || 'Add lost items' }}</span>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm">
-              <span
-                [ngClass]="['px-2', 'inline-flex', 'text-xs', 'leading-5', 'font-semibold', 'rounded-full', item.idVerified ? 'status-present' : 'status-absent']">
-                {{ item.idVerified ? 'Verified' : 'Not Verified' }}
-              </span>
-            </td>
+        <ng-container>
+          <tr class="hover:bg-gray-50" *ngFor="let item of exitData; let i = index">
+            <ng-container *ngFor="let header of displayedHeaders">
+              <td class="px-6 py-4 whitespace-nowrap text-sm" [ngSwitch]="header">
+                <ng-container *ngSwitchCase="'Child Name'">{{ item.presence.pupilName }}</ng-container>
+                <ng-container *ngSwitchCase="'Pickup Person'">{{ item.exitNotes || 'N/A' }}</ng-container>
+                <ng-container *ngSwitchCase="'Module'">{{ item.presence.moduleSession.moduleName }}</ng-container>
+                <ng-container *ngSwitchCase="'Location'">{{ item.presence.site?.name || 'N/A' }}</ng-container>
+                <ng-container *ngSwitchCase="'Exit Time'">{{
+                  parseTimeToDate(item.presence.moduleSession.endTime) | date:'shortTime' }}</ng-container>
+                <ng-container *ngSwitchCase="'ID Verified'">
+                  <span
+                    [ngClass]="['px-2', 'inline-flex', 'text-xs', 'leading-5', 'font-semibold', 'rounded-full', item.idVerified ? 'status-present' : 'status-absent']">
+                    {{ item.idVerified ? 'Verified' : 'Not Verified' }}
+                  </span>
+                </ng-container>
+              </td>
+            </ng-container>
           </tr>
         </ng-container>
+        }
       </tbody>
     </table>
     <!-- Loading Spinner -->
-    <div *ngIf="isLoading || isLoadingMore" class="flex justify-center items-center py-8">
-      <div class="animate-spin rounded-full h-8 w-8 border-4 border-blue-400 border-t-transparent"></div>
-    </div>
+    @if (isLoading || isLoadingMore) {
+      <div class="flex justify-center items-center py-8">
+        <div class="animate-spin rounded-full h-8 w-8 border-4 border-blue-400 border-t-transparent"></div>
+      </div>
+    }
 
     <!-- No Results Message -->
-    <div *ngIf="data.length === 0 && !isLoading" id="no-results" class="text-center p-8 text-gray-500">
-      <i class="fas fa-search fa-2x mb-4"></i>
-      <p class="font-semibold">No records found</p>
-      <p>Try adjusting your filters.</p>
-    </div>
+    @if (data.length === 0 && !isLoading) {
+      <div id="no-results" class="text-center p-8 text-gray-500">
+        <i class="fas fa-search fa-2x mb-4"></i>
+        <p class="font-semibold">No records found</p>
+        <p>Try adjusting your filters.</p>
+      </div>
+    }
   </div>
 </div>
 
 <!-- Edit Modal -->
-<div *ngIf="isModalVisible"
-  class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center"
-  (click)="closeEditModal()" (keydown)="closeEditModal()">
-  <div class="relative mx-auto p-5 border w-96 shadow-lg rounded-md bg-white" (click)="$event.stopPropagation()"
-    (keydown)="$event.stopPropagation()">
-    <div class="mt-3 text-center">
-      <h3 class="text-lg leading-6 font-medium text-gray-900">Edit {{ editingField }}</h3>
-      <div class="mt-2 px-7 py-3">
-        <label for="editFieldInput" class="sr-only">Edit {{ editingField }}</label>
-        <input id="editFieldInput" [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full"
-          [placeholder]="'Enter ' + editingField" [title]="editingField" />
-      </div>
-      <div class="items-center px-4 py-3">
-        <button (click)="saveEdit()"
-          class="px-4 py-2 bg-green-500 text-white text-base font-medium rounded-md w-auto shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-300">
-          Save
-        </button>
-        <button (click)="closeEditModal()"
-          class="px-4 py-2 bg-red-500 text-white text-base font-medium rounded-md w-auto shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300 ml-2">
-          Cancel
-        </button>
+@if (isModalVisible) {
+  <div class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center"
+    (click)="closeEditModal()" (keydown)="closeEditModal()">
+    <div class="relative mx-auto p-5 border w-96 shadow-lg rounded-md bg-white" (click)="$event.stopPropagation()"
+      (keydown)="$event.stopPropagation()">
+      <div class="mt-3 text-center">
+        <h3 class="text-lg leading-6 font-medium text-gray-900">Edit {{ editingField }}</h3>
+        <div class="mt-2 px-7 py-3">
+          <label for="editFieldInput" class="sr-only">Edit {{ editingField }}</label>
+          <input id="editFieldInput" [(ngModel)]="editValue" class="border rounded px-2 py-1 w-full"
+            [placeholder]="'Enter ' + editingField" [title]="editingField" />
+        </div>
+        <div class="items-center px-4 py-3">
+          <button (click)="saveEdit()"
+            class="px-4 py-2 bg-green-500 text-white text-base font-medium rounded-md w-auto shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-300">
+            Save
+          </button>
+          <button (click)="closeEditModal()"
+            class="px-4 py-2 bg-red-500 text-white text-base font-medium rounded-md w-auto shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300 ml-2">
+            Cancel
+          </button>
+        </div>
       </div>
     </div>
   </div>
-</div>
+}
 
-<app-child-info *ngIf="isChildInfoVisible" [childId]="selectedChild" (close)="closeChildInfo()"></app-child-info>
+@if (isChildInfoVisible) {
+  <app-child-info [childId]="selectedChild" (close)="closeChildInfo()"></app-child-info>
+}

@@ -1,18 +1,18 @@
-import { Directive, ElementRef, EventEmitter, HostListener, Output } from '@angular/core';
+import { Directive, EventEmitter, HostListener, Output } from '@angular/core';
 
 @Directive({
-  selector: '[appInfiniteScroll]'
+  selector: '[appInfiniteScroll]',
+  standalone: true
 })
 export class InfiniteScrollDirective {
   @Output() scrolledToEnd = new EventEmitter<void>();
 
-  constructor(private readonly el: ElementRef) {}
+  constructor() {}
 
-  @HostListener('scroll', ['$event'])
+  @HostListener('window:scroll', ['$event'])
   onScroll(event: Event) {
-    const element = event.target as HTMLElement;
     const threshold = 100;
-    if (element.scrollHeight - element.scrollTop - element.clientHeight < threshold) {
+    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - threshold) {
       this.scrolledToEnd.emit();
     }
   }

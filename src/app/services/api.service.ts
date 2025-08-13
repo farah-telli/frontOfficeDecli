@@ -3,9 +3,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { GenericFilterRequest, SiteEntryPresence, SiteExitPresence, Page, ApiResponse } from '../models/presence';
+import { SiteEntryPresence, SiteExitPresence, Page, ApiResponse } from '../models/presence';
 import { ApiServiceLogMessages } from './api.service.log_messages';
 import { Child } from '../models/child';
+import { Location } from '../models/location';
+import { PageableRequest } from '../models/PageableRequest';
+import { GenericFilterRequest } from '../models/generic-filter-request';
 
 @Injectable({
   providedIn: 'root'
@@ -39,18 +42,6 @@ export class ApiService {
   // ===================== Site Entry Presence =====================
 
   /**
-   * Creates a new site entry presence.
-   */
-  createEntryPresence(dto: SiteEntryPresence): Observable<ApiResponse<SiteEntryPresence>> {
-    this.log(ApiServiceLogMessages.CREATE_ENTRY_PRESENCE, dto);
-    return this.http.post<ApiResponse<SiteEntryPresence>>(`${this.baseUrl}/site-entry-presences`, dto)
-      .pipe(
-        tap(response => this.logResponse('API Response', response)),
-        catchError(this.handleError)
-      );
-  }
-
-  /**
    * Gets a site entry presence by ID.
    */
   getEntryPresenceById(id: number): Observable<ApiResponse<SiteEntryPresence>> {
@@ -65,10 +56,10 @@ export class ApiService {
   /**
    * Gets all site entry presences (paged).
    */
-  getAllEntryPresences(page: number, size: number): Observable<ApiResponse<Page<SiteEntryPresence>>> {
-    this.log(ApiServiceLogMessages.GET_ALL_ENTRY_PRESENCES, { page, size });
-    const params = new HttpParams().set('page', page.toString()).set('size', size.toString());
-    return this.http.get<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences`, { params })
+  getAllEntryPresences(pageableRequest: PageableRequest): Observable<ApiResponse<Page<SiteEntryPresence>>> {
+    this.log(ApiServiceLogMessages.GET_ALL_ENTRY_PRESENCES, pageableRequest);
+    const queryString = pageableRequest.toQueryString();
+    return this.http.get<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences${queryString}`)
       .pipe(
         tap(response => this.logResponse('API Response', response)),
         catchError(this.handleError)
@@ -114,10 +105,10 @@ export class ApiService {
   /**
    * Gets entry presences by date (paged).
    */
-  getEntryPresencesByDate(date: string, page: number, size: number): Observable<ApiResponse<Page<SiteEntryPresence>>> {
-    this.log(ApiServiceLogMessages.GET_ENTRY_PRESENCES_BY_DATE, { date, page, size });
-    const params = new HttpParams().set('date', date).set('page', page.toString()).set('size', size.toString());
-    return this.http.get<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences/date`, { params })
+  getEntryPresencesByDate(date: string, pageableRequest: PageableRequest): Observable<ApiResponse<Page<SiteEntryPresence>>> {
+    this.log(ApiServiceLogMessages.GET_ENTRY_PRESENCES_BY_DATE, { date, pageableRequest });
+    const queryString = pageableRequest.toQueryString();
+    return this.http.get<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences/date${queryString}&date=${encodeURIComponent(date)}`)
       .pipe(
         tap(response => this.logResponse('API Response', response)),
         catchError(this.handleError)
@@ -128,12 +119,10 @@ export class ApiService {
    * Dynamically filters site entry presence records.
    * This sends a POST request to the /filter endpoint as required by the backend.
    */
-  filterEntryPresences(filter: GenericFilterRequest, page: number, size: number): Observable<ApiResponse<Page<SiteEntryPresence>>> {
-    this.log(ApiServiceLogMessages.FILTER_ENTRY_PRESENCES, { filter, page, size });
-    const params = new HttpParams()
-      .set('page', page.toString())
-      .set('size', size.toString());
-    return this.http.post<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences/filter`, filter, { params })
+  filterEntryPresences(filter: GenericFilterRequest, pageableRequest: PageableRequest): Observable<ApiResponse<Page<SiteEntryPresence>>> {
+    this.log(ApiServiceLogMessages.FILTER_ENTRY_PRESENCES, { filter, pageableRequest });
+    const queryString = pageableRequest.toQueryString();
+    return this.http.post<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences/filter${queryString}`, filter)
       .pipe(
         tap(response => this.logResponse('API Response', response)),
         catchError(this.handleError)
@@ -143,19 +132,15 @@ export class ApiService {
   /**
    * Gets entry presences between two dates (paged).
    */
-  getEntryPresencesBetweenDates(startDateTime: string, endDateTime: string, page: number, size: number): Observable<ApiResponse<Page<SiteEntryPresence>>> {
-    this.log(ApiServiceLogMessages.GET_ENTRY_PRESENCES_BETWEEN_DATES, { startDateTime, endDateTime, page, size });
-    const params = new HttpParams()
-      .set('startDateTime', startDateTime)
-      .set('endDateTime', endDateTime)
-      .set('page', page.toString())
-      .set('size', size.toString());
-    return this.http.get<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences/between-dates`, { params })
-      .pipe(
-        tap(response => this.logResponse('API Response', response)),
-        catchError(this.handleError)
-      );
-  }
+  // getEntryPresencesBetweenDates(startDateTime: string, endDateTime: string, pageableRequest: PageableRequest): Observable<ApiResponse<Page<SiteEntryPresence>>> {
+  //   this.log(ApiServiceLogMessages.GET_ENTRY_PRESENCES_BETWEEN_DATES, { startDateTime, endDateTime, pageableRequest });
+  //   const queryString = pageableRequest.toQueryString();
+  //   return this.http.get<ApiResponse<Page<SiteEntryPresence>>>(`${this.baseUrl}/site-entry-presences/between-dates${queryString}&startDateTime=${encodeURIComponent(startDateTime)}&endDateTime=${encodeURIComponent(endDateTime)}`)
+  //     .pipe(
+  //       tap(response => this.logResponse('API Response', response)),
+  //       catchError(this.handleError)
+  //     );
+  // }
 
 
   // ===================== Site Exit Presence =====================
@@ -187,10 +172,10 @@ export class ApiService {
   /**
    * Gets all site exit presences (paged).
    */
-  getAllExitPresences(page: number, size: number): Observable<ApiResponse<Page<SiteExitPresence>>> {
-    this.log(ApiServiceLogMessages.GET_ALL_EXIT_PRESENCES, { page, size });
-    const params = new HttpParams().set('page', page.toString()).set('size', size.toString());
-    return this.http.get<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences`, { params })
+  getAllExitPresences(pageableRequest: PageableRequest): Observable<ApiResponse<Page<SiteExitPresence>>> {
+    this.log(ApiServiceLogMessages.GET_ALL_EXIT_PRESENCES, pageableRequest);
+    const queryString = pageableRequest.toQueryString();
+    return this.http.get<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences${queryString}`)
       .pipe(
         tap(response => this.logResponse('API Response', response)),
         catchError(this.handleError)
@@ -236,10 +221,10 @@ export class ApiService {
   /**
    * Gets exit presences by date (paged).
    */
-  getExitPresencesByDate(date: string, page: number, size: number): Observable<ApiResponse<Page<SiteExitPresence>>> {
-    this.log(ApiServiceLogMessages.GET_EXIT_PRESENCES_BY_DATE, { date, page, size });
-    const params = new HttpParams().set('date', date).set('page', page.toString()).set('size', size.toString());
-    return this.http.get<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences/date`, { params })
+  getExitPresencesByDate(date: string, pageableRequest: PageableRequest): Observable<ApiResponse<Page<SiteExitPresence>>> {
+    this.log(ApiServiceLogMessages.GET_EXIT_PRESENCES_BY_DATE, { date, pageableRequest });
+    const queryString = pageableRequest.toQueryString();
+    return this.http.get<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences/date${queryString}&date=${encodeURIComponent(date)}`)
       .pipe(
         tap(response => this.logResponse('API Response', response)),
         catchError(this.handleError)
@@ -249,12 +234,10 @@ export class ApiService {
   /**
    * Dynamically filters site exit presence records.
    */
-  filterExitPresences(filter: GenericFilterRequest, page: number, size: number): Observable<ApiResponse<Page<SiteExitPresence>>> {
-    this.log(ApiServiceLogMessages.FILTER_EXIT_PRESENCES, { filter, page, size });
-    const params = new HttpParams()
-      .set('page', page.toString())
-      .set('size', size.toString());
-    return this.http.post<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences/filter`, filter, { params })
+  filterExitPresences(filter: GenericFilterRequest, pageableRequest: PageableRequest): Observable<ApiResponse<Page<SiteExitPresence>>> {
+    this.log(ApiServiceLogMessages.FILTER_EXIT_PRESENCES, { filter, pageableRequest });
+    const queryString = pageableRequest.toQueryString();
+    return this.http.post<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences/filter${queryString}`, filter)
       .pipe(
         tap(response => this.logResponse('API Response', response)),
         catchError(this.handleError)
@@ -264,14 +247,20 @@ export class ApiService {
   /**
    * Gets exit presences between two dates (paged).
    */
-  getExitPresencesBetweenDates(startDateTime: string, endDateTime: string, page: number, size: number): Observable<ApiResponse<Page<SiteExitPresence>>> {
-    this.log(ApiServiceLogMessages.GET_EXIT_PRESENCES_BETWEEN_DATES, { startDateTime, endDateTime, page, size });
-    const params = new HttpParams()
-      .set('startDateTime', startDateTime)
-      .set('endDateTime', endDateTime)
-      .set('page', page.toString())
-      .set('size', size.toString());
-    return this.http.get<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences/between-dates`, { params })
+  // getExitPresencesBetweenDates(startDateTime: string, endDateTime: string, pageableRequest: PageableRequest): Observable<ApiResponse<Page<SiteExitPresence>>> {
+  //   this.log(ApiServiceLogMessages.GET_EXIT_PRESENCES_BETWEEN_DATES, { startDateTime, endDateTime, pageableRequest });
+  //   const queryString = pageableRequest.toQueryString();
+  //   return this.http.get<ApiResponse<Page<SiteExitPresence>>>(`${this.baseUrl}/site-exit-presences/between-dates${queryString}&startDateTime=${encodeURIComponent(startDateTime)}&endDateTime=${encodeURIComponent(endDateTime)}`)
+  //     .pipe(
+  //       tap(response => this.logResponse('API Response', response)),
+  //       catchError(this.handleError)
+  //     );
+  // }
+
+  getLocations(filter: GenericFilterRequest, pageableRequest: PageableRequest): Observable<ApiResponse<Page<Location>>> {
+    this.log(ApiServiceLogMessages.GET_LOCATIONS, { filter, pageableRequest });
+    const queryString = pageableRequest.toQueryString();
+    return this.http.post<ApiResponse<Page<Location>>>(`${this.baseUrl}/cobuildSpaces/filter${queryString}`, filter)
       .pipe(
         tap(response => this.logResponse('API Response', response)),
         catchError(this.handleError)

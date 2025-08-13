@@ -20,12 +20,21 @@
       (moduleSelected)="onModuleCardSelected($event)"
     ></app-summary-cards>
 
-    <!-- Filter Controls -->
-    <app-filter-controls [activeView]="(presenceState.view | async)!" (viewChanged)="setView($event)" (filtersChanged)="onFilterChange($event)">
-    </app-filter-controls>
+    <!-- Toolbar -->
+    <app-toolbar 
+      [activeView]="(presenceState.view | async)!" 
+      [allHeaders]="allTableHeaders"
+      (viewChanged)="setView($event)"
+      (filtersChanged)="onFilterChange($event)"
+      (searchQueryChanged)="onSearchQueryChanged($event)"
+      (selectionChange)="onColumnSelectionChange($event)"
+      (timeIntervalFilterToggled)="onTimeIntervalFilterToggled()">
+    </app-toolbar>
 
     <!-- Time Interval Filter -->
-    <app-time-interval-filter (dateTimeChange)="onDateTimeChange($event)"></app-time-interval-filter>
+    @if(isTimeIntervalFilterVisible){
+      <app-time-interval-filter (dateTimeChange)="onDateTimeChange($event)"></app-time-interval-filter>
+    }
 
     <!-- Presence Table -->
     <app-presence-table 
@@ -34,7 +43,8 @@
       [data]="(presenceState.presences | async)!" 
       [isLoading]="(presenceState.loading | async)!"
       [isLoadingMore]="loadingMore"
-      (loadMore)="loadMoreData()">
+      (loadMore)="loadMoreData()"
+      (sortChange)="onSortChange($event)">
     </app-presence-table>
   </div>
   <!-- AI Summary Modal Component -->

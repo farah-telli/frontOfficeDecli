@@ -51,7 +51,7 @@ export class SummaryCardsComponent implements OnChanges {
 
     for (const item of this.data) {
       const presence = item?.presence;
-      const session = presence?.session;
+      const session = presence?.moduleSession;
       const sessionDate = session?.date;
       const sessionStart = session?.startTime;
       if (!sessionDate || !sessionStart) {

@@ -1,10 +1,11 @@
-import { Component, Input, Output, EventEmitter, Inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, Inject, OnChanges, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { API_SERVICE } from '../../services/api';
 import { CommonModule, DatePipe } from '@angular/common';
 import { SiteEntryPresence, SiteExitPresence } from '../../models/presence';
 import { InfiniteScrollDirective } from '../../directives/infinite-scroll';
 import { ChildInfoComponent } from '../child-info/child-info';
+import { HEADER_TO_FIELD_MAP, SORT_DIRECTION } from './presence-table-constant';
 
 @Component({
   selector: 'app-presence-table',
@@ -13,7 +14,7 @@ import { ChildInfoComponent } from '../child-info/child-info';
   imports: [CommonModule, DatePipe, InfiniteScrollDirective, FormsModule, ChildInfoComponent],
   providers: [DatePipe]
 })
-export class PresenceTableComponent {
+export class PresenceTableComponent implements OnChanges {
 
   isModalVisible = false;
   editingItem: any = null;
@@ -26,11 +27,57 @@ export class PresenceTableComponent {
   @Input() data: (SiteEntryPresence | SiteExitPresence)[] = [];
   @Input() headers: string[] = [];
   @Input() view: 'entry' | 'exit' = 'entry';
+  displayedHeaders: string[] = [];
   @Input() isLoading = false;
   @Input() isLoadingMore = false;
   @Output() loadMore = new EventEmitter<void>();
+  @Output() sortChange = new EventEmitter<{ column: string, direction: 'ASC' | 'DESC' }>();
+
+  isServerSort = true;
+  sortColumn: string | null = null;
+  sortDirection = SORT_DIRECTION;
 
   constructor(@Inject(API_SERVICE) private readonly apiService: any) { }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['headers']) {
+      this.displayedHeaders = this.headers;
+    }
+  }
+
+  onSortChange(column: string) {
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 'ASC' ? 'DESC' : 'ASC';
+    } else {
+      this.sortColumn = column;
+      this.sortDirection = 'ASC';
+    }
+
+    if (this.isServerSort) {
+      const fieldName = HEADER_TO_FIELD_MAP[column] || column;
+      this.sortChange.emit({ column: fieldName, direction: this.sortDirection });
+      console.log(`Sorting by ${fieldName} ${column} in ${this.sortDirection} order`);
+    } else {
+      // Client-side sorting
+      const fieldName = HEADER_TO_FIELD_MAP[column] || column;
+      this.data.sort((a, b) => {
+        const aValue = this.getProperty(a, fieldName);
+        const bValue = this.getProperty(b, fieldName);
+
+        if (aValue < bValue) {
+          return this.sortDirection === 'ASC' ? -1 : 1;
+        }
+        if (aValue > bValue) {
+          return this.sortDirection === 'ASC' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+  }
+
+  getProperty(obj: any, path: string) {
+    return path.split('.').reduce((o, i) => o?.[i], obj);
+  }
 
   openEditModal(item: any, field: string, value: string) {
     this.editingItem = item;
@@ -174,8 +221,8 @@ export class PresenceTableComponent {
     return date;
   }
 
-  showChildInfo(item: SiteEntryPresence) {
-    this.selectedChild = item.presence.childId;
+  showChildInfo(childId: number) {
+    this.selectedChild = childId;
     this.isChildInfoVisible = true;
   }
 

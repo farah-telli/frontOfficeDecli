@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { GenericFilterRequest, FilterCriteria } from '../../models/presence';
+import { GenericFilterRequest, FilterCriteria } from '../../models/generic-filter-request';
 import { filterableFields, operators } from './advanced-filter.constant';
 
 @Component({
@@ -19,15 +19,17 @@ export class AdvancedFilterComponent implements OnInit {
   filterableFields = filterableFields;
   operators = operators;
 
-  constructor(private fb: FormBuilder) {
+  constructor(private readonly fb: FormBuilder) {
     this.filterForm = this.fb.group({
       root: this.createGroup(),
       sortBy: ['presence.reservationDate'],
       sortDirection: ['DESC']
     });
   }
+  ngOnInit(): void {
+    this.resetForm();
+  }
 
-  ngOnInit(): void { }
 
   resetForm(): void {
     this.filterForm.setControl('root', this.createGroup());
@@ -82,38 +84,39 @@ export class AdvancedFilterComponent implements OnInit {
 
     const formValue = this.filterForm.value;
     const request = this.buildRequest(formValue.root);
-    request.sortBy = formValue.sortBy;
-    request.sortDirection = formValue.sortDirection;
 
     this.filtersApplied.emit(request);
     this.closeModal();
   }
 
   buildRequest(groupValue: any): GenericFilterRequest {
-    const request: GenericFilterRequest = {};
+    const request = new GenericFilterRequest();
     const childrenRequests = groupValue.children.map((child: any) => {
       if (child.children) {
         return this.buildRequest(child);
       } else {
-        const criteria: FilterCriteria = { operator: child.operator };
+        const filter = new GenericFilterRequest();
         if (child.operator === 'between') {
-          criteria.from = child.from;
-          criteria.to = child.to;
+          filter.addFilter(child.field, child.operator, [], child.from, child.to);
         } else if (child.operator !== 'null' && child.operator !== 'notnull') {
-          criteria.values = [child.value];
+          filter.addFilter(child.field, child.operator, [child.value]);
+        } else {
+          filter.addFilter(child.field, child.operator);
         }
-        return { filters: { [child.field]: criteria } };
+        return filter;
       }
     });
 
     if (groupValue.logicalOperator === 'and') {
-      request.and = childrenRequests;
+      childrenRequests.forEach((r: GenericFilterRequest) => request.addAnd(r));
     } else {
-      request.or = childrenRequests;
+      childrenRequests.forEach((r: GenericFilterRequest) => request.addOr(r));
     }
 
     if (groupValue.not) {
-      return { not: request };
+      const notRequest = new GenericFilterRequest();
+      notRequest.setNot(request);
+      return notRequest;
     }
 
     return request;

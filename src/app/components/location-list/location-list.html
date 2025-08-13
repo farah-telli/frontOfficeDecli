@@ -1,0 +1,22 @@
+<div class="location-list-container">
+  <h1 class="text-3xl font-bold text-gray-800 mb-8">Select a Location</h1>
+  @if (isLoading){
+  <div class="flex justify-center items-center">
+    <div class="loader"></div>
+  </div>
+  }
+  @if (locations.length === 0 && !isLoading) {
+    <p class="text-gray-500">No locations available at the moment.</p>
+  } @else
+  {
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    @for (location of locations; track location.spaceId) {
+      <button type="button" (click)="selectLocation(location.spaceId)"
+      class="location-card bg-white rounded-lg shadow-md p-6 cursor-pointer hover:shadow-lg transition-shadow duration-200 text-left w-full">
+      <h2 class="text-xl font-semibold text-gray-700">{{ location.name }}</h2>
+      <p class="text-gray-500 mt-2">{{ location.address }}</p>
+      </button>
+    }
+  </div>
+  }
+</div>

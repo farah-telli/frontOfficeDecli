@@ -1,9 +1,10 @@
 <section class="mb-8">
   <h2 class="text-xl font-semibold text-gray-700 mb-4">Live Attendance by Module</h2>
-  
-  <div *ngIf="summaries.length > 0; else noData" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-    <!-- Loop through the calculated summaries and create a card for each -->
-    <div *ngFor="let summary of summaries" class="card p-5 flex items-center justify-between cursor-pointer" (click)="onCardClick(summary.module)" (keydown)="onCardKeyDown(summary.module)">
+
+  @if (summaries.length > 0) {
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div *ngFor="let summary of summaries" class="card p-5 flex items-center justify-between cursor-pointer"
+      (click)="onCardClick(summary.module)" (keydown)="onCardKeyDown(summary.module)">
       <div>
         <p class="text-sm font-medium text-gray-500">{{ summary.module }}</p>
         <p class="text-3xl font-bold text-gray-800">{{ summary.count }}</p>
@@ -11,11 +12,16 @@
       <div class="text-2xl text-indigo-500"><i class="fas fa-child"></i></div>
     </div>
   </div>
+  } @else {
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <p class="text-gray-500 col-span-full">No attendance data available to display.</p>
+  </div>
+  }
 
   <!-- This template is shown if there are no summaries to display -->
   <ng-template #noData>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-       <p class="text-gray-500 col-span-full">No attendance data available to display.</p>
+      <p class="text-gray-500 col-span-full">No attendance data available to display.</p>
     </div>
   </ng-template>
 </section>

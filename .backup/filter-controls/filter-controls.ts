@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Subject, Observable } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
-import { GenericFilterRequest } from '../../models/presence';
+import { GenericFilterRequest } from '../../models/generic-filter-request';
 import { AdvancedFilterComponent } from '../advanced-filter/advanced-filter';
 import { PresenceState } from '../../services/presence-state';
 
@@ -18,12 +18,14 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
   @Input() activeView: 'entry' | 'exit' = 'entry';
   @Output() viewChanged = new EventEmitter<'entry' | 'exit'>();
   @Output() filtersChanged = new EventEmitter<any>();
+  @Output() searchQueryChanged = new EventEmitter<{ query: string, isServerSearch: boolean }>();
   clicked = false;
   @ViewChild(AdvancedFilterComponent) advancedFilterComponent!: AdvancedFilterComponent;
 
   filterForm: FormGroup;
   isDirty = false;
   isFiltered$: Observable<boolean>;
+  isSearchVisible = false;
   private readonly destroy$ = new Subject<void>();
 
   /**
@@ -38,7 +40,9 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
       startDate: [''],
       endDate: [''],
       location: [''],
-      module: ['']
+      module: [''],
+      searchQuery: [''],
+      isServerSearch: [false]
     });
     this.isFiltered$ = this.presenceState.isFiltered;
   }
@@ -47,14 +51,15 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
     this.filterForm.valueChanges.pipe(
       debounceTime(300),
       takeUntil(this.destroy$)
-    ).subscribe(() => {
+    ).subscribe((value) => {
       this.isDirty = true;
+      this.searchQueryChanged.emit({ query: value.searchQuery, isServerSearch: value.isServerSearch });
     });
   }
 
   applyFilters(): void {
     const formValues = this.filterForm.value;
-    const filterRequest: GenericFilterRequest = { filters: {} };
+    const filterRequest = new GenericFilterRequest();
 
     let startDate = new Date().toISOString().slice(0, 19);
     let endDate = new Date(new Date().setDate(new Date().getDate() + 1)).toISOString().slice(0, 19);
@@ -66,26 +71,14 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
       endDate = new Date(formValues.endDate).toISOString().slice(0, 19);
     }
 
-    if (filterRequest.filters) {
-      filterRequest.filters['presence.reservationDate'] = {
-        operator: 'between',
-        from: startDate,
-        to: endDate
-      };
+    filterRequest.addFilter('presence.reservationDate', 'between', [], startDate, endDate);
 
-      if (formValues.location) {
-        filterRequest.filters['presence.site.name'] = {
-          operator: 'like',
-          values: [`${formValues.location}`]
-        };
-      }
+    if (formValues.location) {
+      filterRequest.addFilter('presence.site.name', 'like', [formValues.location]);
+    }
 
-      if (formValues.module) {
-        filterRequest.filters['presence.session.moduleName'] = {
-          operator: 'like',
-          values: [`${formValues.module}`]
-        };
-      }
+    if (formValues.module) {
+      filterRequest.addFilter('presence.session.moduleName', 'like', [formValues.module]);
     }
 
     this.presenceState.setFiltered(true);
@@ -129,7 +122,7 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
       module: ''
     });
     this.presenceState.setFiltered(false);
-    this.presenceState.setFilters({});
+    this.presenceState.setFilters(new GenericFilterRequest());
     this.isDirty = false;
   }
 
@@ -151,5 +144,18 @@ export class FilterControlsComponent implements OnInit, OnDestroy {
     }
     console.log('Opening advanced filter modal');
     this.advancedFilterComponent.openModal();
+  }
+
+  toggleSearch(): void {
+    this.isSearchVisible = !this.isSearchVisible;
+  }
+
+  onSearch(event: Event): void {
+    const query = (event.target as HTMLInputElement).value;
+    this.searchQueryChanged.emit({ query, isServerSearch: false });
+  }
+
+  refreshPage(): void {
+    window.location.reload();
   }
 }

@@ -1,62 +1,79 @@
-<div class="fixed inset-0 z-50 flex items-center justify-center" *ngIf="showModal">
+@if(showModal)
+{
+  <div class="fixed inset-0 z-50 flex items-center justify-center">
   <!-- Overlay -->
   <div class="absolute inset-0 bg-black bg-opacity-60" (click)="closeModal()"></div>
   <!-- Modal -->
   <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl mx-4 border border-gray-200 animate-fade-in">
     <div class="flex items-center justify-between px-6 py-4 border-b">
       <h2 class="text-2xl font-bold text-gray-800">Advanced Filter</h2>
-      <button (click)="closeModal()" class="text-3xl text-gray-400 hover:text-gray-600 transition font-bold focus:outline-none">&times;</button>
+      <button (click)="closeModal()"
+        class="text-3xl text-gray-400 hover:text-gray-600 transition font-bold focus:outline-none">&times;</button>
     </div>
     <div class="px-6 py-4">
       <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="space-y-6">
-        
+
         <ng-template #groupTemplate let-group="group" let-i="i">
           <div [formGroup]="group" class="bg-gray-100 p-4 rounded-lg border border-gray-200 space-y-4">
             <div class="flex items-center gap-4">
-              <select formControlName="logicalOperator" title="Logical Operator" class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+              <select formControlName="logicalOperator" title="Logical Operator"
+                class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
                 <option value="and">AND</option>
                 <option value="or">OR</option>
               </select>
               <div class="flex items-center">
-                <input type="checkbox" formControlName="not" [id]="'not-' + i" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" title="Not">
+                <input type="checkbox" formControlName="not" [id]="'not-' + i"
+                  class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" title="Not">
                 <label [for]="'not-' + i" class="ml-2 text-sm text-gray-900">NOT</label>
               </div>
-              <button type="button" (click)="removeControl(getRoot(), i)" class="text-red-500 hover:text-red-700" *ngIf="i !== 0">Remove Group</button>
+              @if (i !== 0){<button type="button" (click)="removeControl(getRoot(), i)"
+                class="text-red-500 hover:text-red-700">Remove Group</button>}
             </div>
             <div formArrayName="children" class="space-y-4 ml-6 border-l-2 border-gray-300 pl-6">
               <div *ngFor="let child of getChildren(group).controls; let j = index">
-                <ng-container *ngIf="isGroup(child); else filterTemplate">
+                @if(isGroup(child)){
+                <ng-container>
                   <ng-container *ngTemplateOutlet="groupTemplate; context: { group: child, i: j }"></ng-container>
                 </ng-container>
+                }@else {
                 <ng-template #filterTemplate>
                   <div [formGroupName]="j" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-                    <select formControlName="field" title="Field" class="col-span-1 rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                    <select formControlName="field" title="Field"
+                      class="col-span-1 rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
                       <option *ngFor="let field of filterableFields" [value]="field.value">{{ field.label }}</option>
                     </select>
-                    <select formControlName="operator" title="Operator" class="col-span-1 rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                    <select formControlName="operator" title="Operator"
+                      class="col-span-1 rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
                       <option *ngFor="let op of operators" [value]="op.value">{{ op.label }}</option>
                     </select>
                     <ng-container [ngSwitch]="child.get('operator')?.value">
                       <ng-container *ngSwitchCase="'between'">
                         <div class="col-span-1 grid grid-cols-2 gap-2">
-                          <input type="text" formControlName="from" placeholder="From" class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
-                          <input type="text" formControlName="to" placeholder="To" class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                          <input type="text" formControlName="from" placeholder="From"
+                            class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                          <input type="text" formControlName="to" placeholder="To"
+                            class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
                         </div>
                       </ng-container>
                       <ng-container *ngSwitchCase="'null'"></ng-container>
                       <ng-container *ngSwitchCase="'notnull'"></ng-container>
                       <ng-container *ngSwitchDefault>
-                        <input type="text" formControlName="value" placeholder="Value" class="col-span-1 rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                        <input type="text" formControlName="value" placeholder="Value"
+                          class="col-span-1 rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500">
                       </ng-container>
                     </ng-container>
-                    <button type="button" (click)="removeControl(group, j)" class="text-red-500 hover:text-red-700">Remove</button>
+                    <button type="button" (click)="removeControl(group, j)"
+                      class="text-red-500 hover:text-red-700">Remove</button>
                   </div>
-                </ng-template>
+                </ng-template>}
+
               </div>
             </div>
             <div class="flex gap-2">
-              <button type="button" (click)="addFilter(group)" class="bg-blue-100 text-blue-700 px-3 py-1 rounded hover:bg-blue-200 text-sm">Add Filter</button>
-              <button type="button" (click)="addGroup(group)" class="bg-green-100 text-green-700 px-3 py-1 rounded hover:bg-green-200 text-sm">Add Group</button>
+              <button type="button" (click)="addFilter(group)"
+                class="bg-blue-100 text-blue-700 px-3 py-1 rounded hover:bg-blue-200 text-sm">Add Filter</button>
+              <button type="button" (click)="addGroup(group)"
+                class="bg-green-100 text-green-700 px-3 py-1 rounded hover:bg-green-200 text-sm">Add Group</button>
             </div>
           </div>
         </ng-template>
@@ -66,13 +83,15 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
           <div class="flex flex-col gap-2">
             <label for="sortBy" class="text-sm font-medium text-gray-700">Sort By</label>
-            <select id="sortBy" formControlName="sortBy" class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500" title="Sort By">
+            <select id="sortBy" formControlName="sortBy"
+              class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500" title="Sort By">
               <option *ngFor="let field of filterableFields" [value]="field.value">{{ field.label }}</option>
             </select>
           </div>
           <div class="flex flex-col gap-2">
             <label for="sortDirection" class="text-sm font-medium text-gray-700">Sort Direction</label>
-            <select id="sortDirection" formControlName="sortDirection" class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500" title="Sort Direction">
+            <select id="sortDirection" formControlName="sortDirection"
+              class="rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500" title="Sort Direction">
               <option value="ASC">Ascending</option>
               <option value="DESC">Descending</option>
             </select>
@@ -80,10 +99,14 @@
         </div>
 
         <div class="flex gap-2 justify-end">
-          <button type="button" (click)="resetForm()" class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition shadow">Reset</button>
-          <button type="submit" [disabled]="filterForm.invalid" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition shadow font-semibold disabled:bg-gray-400">Apply Filters</button>
+          <button type="button" (click)="resetForm()"
+            class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 transition shadow">Reset</button>
+          <button type="submit" [disabled]="filterForm.invalid"
+            class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition shadow font-semibold disabled:bg-gray-400">Apply
+            Filters</button>
         </div>
       </form>
     </div>
   </div>
 </div>
+}

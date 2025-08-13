@@ -1,5 +1,6 @@
 import { HttpParams } from '@angular/common/http';
-import { GenericFilterRequest, Page } from '../models/presence';
+import { GenericFilterRequest } from '../models/generic-filter-request';
+import { Page } from '../models/presence';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';

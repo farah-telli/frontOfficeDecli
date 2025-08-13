@@ -1,16 +1,19 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { SiteEntryPresence, SiteExitPresence, GenericFilterRequest } from '../models/presence';
+import { SiteEntryPresence, SiteExitPresence, Page } from '../models/presence';
+import { GenericFilterRequest } from '../models/generic-filter-request';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class PresenceState {
   private readonly presences$ = new BehaviorSubject<(SiteEntryPresence | SiteExitPresence)[]>([]);
-  private readonly filters$ = new BehaviorSubject<GenericFilterRequest>({});
+  private readonly filters$ = new BehaviorSubject<GenericFilterRequest>(new GenericFilterRequest());
   private readonly view$ = new BehaviorSubject<'entry' | 'exit'>('entry');
   private readonly loading$ = new BehaviorSubject<boolean>(false);
   private readonly isFiltered$ = new BehaviorSubject<boolean>(false);
+  private readonly page$ = new BehaviorSubject<Page<SiteEntryPresence | SiteExitPresence> | null>(null);
 
   get presences(): Observable<(SiteEntryPresence | SiteExitPresence)[]> {
     return this.presences$.asObservable();
@@ -30,6 +33,10 @@ export class PresenceState {
 
   get isFiltered(): Observable<boolean> {
     return this.isFiltered$.asObservable();
+  }
+
+  get page(): Observable<Page<SiteEntryPresence | SiteExitPresence> | null> {
+    return this.page$.asObservable();
   }
 
   setPresences(presences: (SiteEntryPresence | SiteExitPresence)[]): void {
@@ -54,5 +61,16 @@ export class PresenceState {
 
   setFiltered(isFiltered: boolean): void {
     this.isFiltered$.next(isFiltered);
+  }
+
+  setPage(page: Page<SiteEntryPresence | SiteExitPresence>): void {
+    this.page$.next(page);
+  }
+
+  resetState(): void {
+    this.presences$.next([]);
+    this.filters$.next(new GenericFilterRequest());
+    this.isFiltered$.next(false);
+    this.page$.next(null);
   }
 }

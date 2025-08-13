@@ -34,7 +34,7 @@ export interface Presence {
   childId: number;
   organizingTeamId?: number;
   parentId: number;
-  session: ModuleSession;
+  moduleSession: ModuleSession;
   site: CoBuildSpaceDTO | null;
   status: string;
 }
@@ -101,21 +101,4 @@ export interface PresenceFilterRequest {
   pupilName?: string;
   parentName?: string;
   filters?: { [key: string]: any };
-}
-
-// Matches presence_managment.utils.filter.*
-export interface FilterCriteria {
-  operator: 'eq' | 'ne' | 'like' | 'gt' | 'lt' | 'gte' | 'lte' | 'between' | 'in' | 'nin' | 'null' | 'notnull';
-  values?: any[];
-  from?: any;
-  to?: any;
-}
-
-export interface GenericFilterRequest {
-  filters?: { [key: string]: FilterCriteria };
-  and?: GenericFilterRequest[];
-  or?: GenericFilterRequest[];
-  not?: GenericFilterRequest;
-  sortBy?: string;
-  sortDirection?: 'ASC' | 'DESC';
 }

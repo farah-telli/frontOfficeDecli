@@ -1,0 +1,32 @@
+<div class="toolbar">
+  <div class="flex items-center">
+    <button (click)="switchView('entry')" class="toolbar-button" [ngClass]="{'active': activeView === 'entry'}">
+      <i class="fas fa-table-list"></i>
+      <span>Entry List</span>
+    </button>
+    <button (click)="switchView('exit')" class="toolbar-button" [ngClass]="{'active': activeView === 'exit'}">
+      <i class="fas fa-table-cells"></i>
+      <span>Exit List</span>
+    </button>
+  </div>
+  <div class="flex items-center">
+    @if (isSearchVisible) {
+    <input type="text" (input)="onSearch($event)" placeholder="Search..." class="search-input">
+    }
+    <button (click)="toggleSearch()" class="toolbar-button" title="Search">
+      <i class="fas fa-search"></i>
+    </button>
+    <button (click)="refreshPage()" class="toolbar-button" title="Refresh">
+      <i class="fas fa-sync-alt"></i>
+    </button>
+    <app-column-selector [allHeaders]="allHeaders" [view]="activeView"
+      (selectionChange)="onColumnSelectionChange($event)"></app-column-selector>
+    <button (click)="toggleTimeIntervalFilter()" class="toolbar-button" title="Show/Hide Time Interval Filter">
+      <i class="fas fa-clock"></i>
+    </button>
+    <button (click)="openAdvancedFilter()" class="toolbar-button" title="Advanced Filter">
+      <i class="fas fa-filter"></i>
+    </button>
+  </div>
+</div>
+<app-advanced-filter></app-advanced-filter>

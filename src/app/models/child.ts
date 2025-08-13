@@ -1,30 +1,38 @@
-import { CoBuildSpaceDTO } from "./presence";
-
 export interface Child {
-    id: number;
-    firstName: string;
-    lastName: string;
-    age: number;
-    parent: Parent;
-    inscription: Inscription;
-    CoBuildSpaceDTO?: CoBuildSpaceDTO;
+  id: number;
+  firstName: string;
+  lastName: string;
+  age: number;
+  validite: string | null;
+  site: string;
+  parent: Parent | null;
+  telephone: string | null;
+  nbEnfants: number;
+  informationsSuppl: string;
+  type: string | null;
+  source: string | null;
+  dateMAJ: string;
+  annuler: string | null;
+  integration: boolean;
+  present: string;
+  crAppelDecliclub: string | null;
+  inscription?: Inscription;
 }
 
 export interface Parent {
-    id: number;
-    firstName: string;
-    lastName: string;
-    email: string;
-    phoneNumber?: string;
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber?: string;
 }
 
 export interface Inscription {
-    id: number;
-    dateInscription: string;
-    dateExpiration: string;
-    active: boolean;
-    statusInscription : "ACTIVE" | "EXPIREE" | "SUSPENDUE" | "NON_PAYEE";
-
+  id: number;
+  dateInscription: string;
+  dateExpiration: string;
+  active: boolean;
+  statusInscription: "ACTIVE" | "EXPIREE" | "SUSPENDUE" | "NON_PAYEE";
 }
 
 export interface Classroom {
