@@ -3,7 +3,7 @@ export class PageableRequest {
   size: number;
   sort: string[];
 
-  constructor(page: number = 0, size: number = 20) {
+  constructor(page: number = 0, size: number = 5) {
     this.page = page;
     this.size = size;
     this.sort = [];

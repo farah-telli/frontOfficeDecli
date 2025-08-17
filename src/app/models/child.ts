@@ -6,7 +6,6 @@ export interface Child {
   validite: string | null;
   site: string;
   parent: Parent | null;
-  telephone: string | null;
   nbEnfants: number;
   informationsSuppl: string;
   type: string | null;

@@ -1,30 +1,32 @@
-<div class="toolbar">
+<div class="toolbar flex justify-between items-center px-4 py-2 bg-gray-800 text-gray-300">
   <div class="flex items-center">
-    <button (click)="switchView('entry')" class="toolbar-button" [ngClass]="{'active': activeView === 'entry'}">
+    <button (click)="switchView('entry')" class="toolbar-button flex items-center gap-2 p-2 rounded transition-colors duration-200 hover:bg-gray-700 mr-1"
+      [ngClass]="{'bg-indigo-700 text-white': activeView === 'entry'}">
       <i class="fas fa-table-list"></i>
       <span>Entry List</span>
     </button>
-    <button (click)="switchView('exit')" class="toolbar-button" [ngClass]="{'active': activeView === 'exit'}">
+    <button (click)="switchView('exit')" class="toolbar-button flex items-center gap-2 p-2 rounded transition-colors duration-200 hover:bg-gray-700"
+      [ngClass]="{'bg-indigo-700 text-white': activeView === 'exit'}">
       <i class="fas fa-table-cells"></i>
       <span>Exit List</span>
     </button>
   </div>
   <div class="flex items-center">
     @if (isSearchVisible) {
-    <input type="text" (input)="onSearch($event)" placeholder="Search..." class="search-input">
+      <input type="text" (input)="onSearch($event)" placeholder="Search..." class="search-input mr-2 p-2 rounded border border-gray-600 bg-gray-700 text-white">
     }
-    <button (click)="toggleSearch()" class="toolbar-button" title="Search">
+    <button (click)="toggleSearch()" class="toolbar-button flex items-center gap-2 p-2 rounded transition-colors duration-200 hover:bg-gray-700" title="Search">
       <i class="fas fa-search"></i>
     </button>
-    <button (click)="refreshPage()" class="toolbar-button" title="Refresh">
+    <button (click)="refreshPage()" class="toolbar-button flex items-center gap-2 p-2 rounded transition-colors duration-200 hover:bg-gray-700" title="Refresh">
       <i class="fas fa-sync-alt"></i>
     </button>
     <app-column-selector [allHeaders]="allHeaders" [view]="activeView"
       (selectionChange)="onColumnSelectionChange($event)"></app-column-selector>
-    <button (click)="toggleTimeIntervalFilter()" class="toolbar-button" title="Show/Hide Time Interval Filter">
+    <button (click)="toggleTimeIntervalFilter()" class="toolbar-button flex items-center gap-2 p-2 rounded transition-colors duration-200 hover:bg-gray-700" title="Show/Hide Time Interval Filter">
       <i class="fas fa-clock"></i>
     </button>
-    <button (click)="openAdvancedFilter()" class="toolbar-button" title="Advanced Filter">
+    <button (click)="openAdvancedFilter()" class="toolbar-button flex items-center gap-2 p-2 rounded transition-colors duration-200 hover:bg-gray-700" title="Advanced Filter">
       <i class="fas fa-filter"></i>
     </button>
   </div>

@@ -10,7 +10,7 @@ import { ApiResponse } from '../models/presence';
   providedIn: 'root'
 })
 export class ChildService {
-  private baseUrl = environment.apiUrl;
+  private readonly baseUrl = environment.apiUrl;
 
   constructor(private readonly http: HttpClient) { }
 

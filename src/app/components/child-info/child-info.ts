@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Child } from '../../models/child';
 import { ChildService } from '../../services/child.service';
@@ -14,15 +14,21 @@ export class ChildInfoComponent implements OnChanges {
     @Input() childId: number | null = null;
     @Output() close = new EventEmitter<void>();
     child: Child | null = null;
+    isLoading = false;
 
-    constructor(private readonly childService: ChildService) {}
+    constructor(
+        private readonly childService: ChildService,
+        private readonly changeDetectorRef: ChangeDetectorRef
+    ) {}
+
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['childId'] && this.childId !== null) {
-            console.log('Fetching child data for ID:', this.childId);
+            this.isLoading = true;
             this.childService.getChildById(this.childId).subscribe(response => {
-                console.log('Child data fetched successfully:', response.data);
                 this.child = response.data;
+                this.isLoading = false;
+                this.changeDetectorRef.detectChanges();
             });
 
         }
@@ -30,6 +36,8 @@ export class ChildInfoComponent implements OnChanges {
 
     onClose() {
         this.close.emit();
+        this.child = null;
+        this.childId = null;
     }
 
     getStatusClass(status: "ACTIVE" | "EXPIREE" | "SUSPENDUE" | "NON_PAYEE"): string {

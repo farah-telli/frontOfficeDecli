@@ -7,7 +7,7 @@ import { SiteEntryPresence, SiteExitPresence } from '../../models/presence';
 import { GenericFilterRequest } from '../../models/generic-filter-request';
 import { PageableRequest } from '../../models/PageableRequest';
 import { Subject, of, BehaviorSubject, combineLatest } from 'rxjs';
-import { switchMap, tap, catchError, map, debounceTime, takeUntil, distinctUntilChanged } from 'rxjs/operators';
+import { switchMap, catchError, map, debounceTime, takeUntil, distinctUntilChanged, take } from 'rxjs/operators';
 import { ToolbarComponent } from '../toolbar/toolbar';
 import { SummaryCardsComponent } from '../summary-cards/summary-cards';
 import { PresenceTableComponent } from '../presence-table/presence-table';
@@ -35,11 +35,12 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
     entry: { column: string | null; direction: 'ASC' | 'DESC' | null };
     exit: { column: string | null; direction: 'ASC' | 'DESC' | null };
   } = {
-    entry: { column: null, direction: null },
-    exit: { column: null, direction: null }
-  };
+      entry: { column: null, direction: null },
+      exit: { column: null, direction: null }
+    };
   private isLastPage = false;
   public loadingMore = false;
+  public isLoading = false;
   public allTableHeaders: string[] = [];
   public selectedTableHeaders: string[] = [];
   public isTimeIntervalFilterVisible = false;
@@ -82,11 +83,6 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
     return this.presences as SiteEntryPresence[];
   }
 
-  get isLoading(): boolean {
-    let loading = false;
-    this.presenceState.loading.subscribe(l => loading = l).unsubscribe();
-    return loading;
-  }
 
   get filteredData(): any[] {
     return this.presences;
@@ -106,19 +102,21 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
   private fetchPresences(view: 'entry' | 'exit', isFiltered: boolean, filters: GenericFilterRequest, startDate: string, endDate: string, pageable: PageableRequest) {
     this.presenceState.setLoading(true);
 
-    const locationFilter = new GenericFilterRequest().addFilter('presence.moduleSession.module.coBuildSpace.spaceId', 'eq', [this.locationId]);
-    const finalFilters = isFiltered ? 
-      filters.addAnd(locationFilter) : 
+    const finalFilters = isFiltered ?
+      filters.addFilter('presence.moduleSession.module.coBuildSpace.spaceId', 'eq', [this.locationId]) :
       new GenericFilterRequest()
         .addFilter('presence.reservationDate', 'between', [], startDate, endDate)
-        .addAnd(locationFilter);
+        .addFilter('presence.moduleSession.module.coBuildSpace.spaceId', 'eq', [this.locationId]);
 
-    return view === 'entry' ? 
-      this.apiService.filterEntryPresences(finalFilters, pageable) : 
+    return view === 'entry' ?
+      this.apiService.filterEntryPresences(finalFilters, pageable) :
       this.apiService.filterExitPresences(finalFilters, pageable);
   }
 
   ngOnInit(): void {
+    this.presenceState.loading.pipe(takeUntil(this.destroy$)).subscribe(loading => {
+      this.isLoading = loading;
+    });
     // Handle location changes
     this.route.paramMap.pipe(
       map(params => params.get('locationId')),
@@ -143,9 +141,9 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
       this.pageable$
     ]).pipe(
       debounceTime(300),
-      distinctUntilChanged((prev, curr) => 
-        prev[0] === curr[0] && 
-        prev[1] === curr[1] && 
+      distinctUntilChanged((prev, curr) =>
+        prev[0] === curr[0] &&
+        prev[1] === curr[1] &&
         JSON.stringify(prev[2]) === JSON.stringify(curr[2]) &&
         prev[3] === curr[3] &&
         prev[4] === curr[4] &&
@@ -211,15 +209,25 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
   }
 
   loadMoreData(): void {
-    this.presenceState.page.subscribe(page => {
-      if (this.isLoading || page?.last || this.loadingMore) {
+    console.log('[loadMoreData] Called', { isLoading: this.isLoading, loadingMore: this.loadingMore });
+    if (this.isLoading || this.loadingMore) {
+      return;
+    }
+    this.presenceState.page.pipe(take(1)).subscribe(page => {
+      console.log('[loadMoreData] Page state', { last: page?.last });
+      if (page?.last) {
         return;
       }
       this.loadingMore = true;
-      const newPageable = this.pageable$.value;
-      newPageable.page++;
+      const currentPageable = this.pageable$.value;
+      const newPageable = new PageableRequest();
+      newPageable.page = currentPageable.page + 1;
+      newPageable.size = currentPageable.size;
+      newPageable.sort = currentPageable.sort;
+      
+      console.log('[loadMoreData] Emitting new pageable', newPageable);
       this.pageable$.next(newPageable);
-    }).unsubscribe();
+    });
   }
 
   setView(view: 'entry' | 'exit'): void {
@@ -234,7 +242,7 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
 
   onModuleCardSelected(module: string): void {
     const request = new GenericFilterRequest()
-      .addFilter('presence.session.module.title', 'like', [module])
+      .addFilter('presence.moduleSession.module.title', 'like', [module])
       .addFilter('presence.reservationDate', 'between', [], PRESENCE_DASHBOARD_CONSTANTS.startDate, PRESENCE_DASHBOARD_CONSTANTS.endDate);
     this.onFilterChange(request);
   }

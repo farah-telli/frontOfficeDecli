@@ -41,7 +41,7 @@
             <ng-container *ngFor="let header of displayedHeaders">
               <td class="px-6 py-4 whitespace-nowrap text-sm" [ngSwitch]="header">
                 <ng-container *ngSwitchCase="'Child Name'">
-                  <span class="font-medium text-gray-900">{{ item.presence.pupilName }}</span>
+                  <span class="font-medium text-gray-900 mr-2">{{ item.presence.pupilName }}</span>
                   <button type="button"
                     class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-700 transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-300"
                     (click)="showChildInfo(item.presence.childId)" title="View more information about {{ item.presence.pupilName }}">

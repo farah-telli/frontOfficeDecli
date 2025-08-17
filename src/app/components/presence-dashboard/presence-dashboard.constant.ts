@@ -19,7 +19,7 @@ export const PRESENCE_DASHBOARD_CONSTANTS = {
     endDate: tomorrow(),
 };
 
-export const PAGE_SIZE=20;
+export const PAGE_SIZE=5;
 
 export const TABLE_HEADERS_ENTRY=['Child Name', 'Parent Name', 'Module', 'Status', 'Location', 'Entry Time', 'supplementary information', 'report'];
 

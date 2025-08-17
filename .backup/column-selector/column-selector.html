@@ -16,7 +16,7 @@
           class="flex items-center group hover:bg-blue-50 rounded px-2 py-1 transition">
           <input type="checkbox" [formControlName]="i"
             class="form-checkbox h-5 w-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 transition"
-            [id]="'header-' + i" [title]="header">
+            [id]="'header-' + i" [title]="header" title="{{ header }}">
           <label class="ml-3 text-gray-800 font-medium cursor-pointer group-hover:text-blue-700 transition"
             [for]="'header-' + i">
             {{ header }}
