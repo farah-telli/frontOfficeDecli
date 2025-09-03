@@ -44,11 +44,3 @@ export class PageableRequest {
     return params.length ? `?${params.join('&')}` : '';
   }
 }
-
-// Example usage:
-// const pageable = new PageableRequest()
-//   .setPage(1)
-//   .setSize(50)
-//   .addSort('createdDate', 'desc')
-//   .addSort('name', 'asc');
-// const queryString = pageable.toQueryString(); // "?page=1&size=50&sort=createdDate%2Cdesc&sort=

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { API_SERVICE } from '../../services/api';
 import { ApiService } from '../../services/api.service';
@@ -11,7 +11,6 @@ import { switchMap, catchError, map, debounceTime, takeUntil, distinctUntilChang
 import { ToolbarComponent } from '../toolbar/toolbar';
 import { SummaryCardsComponent } from '../summary-cards/summary-cards';
 import { PresenceTableComponent } from '../presence-table/presence-table';
-import { AiSummaryModal } from '../ai-summary-modal/ai-summary-modal';
 import { PRESENCE_DASHBOARD_CONSTANTS, TABLE_HEADERS_ENTRY, TABLE_HEADERS_EXIT } from './presence-dashboard.constant';
 import { HttpClientModule } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -23,7 +22,7 @@ import { TimeIntervalFilter } from '../time-interval-filter/time-interval-filter
   standalone: true,
   templateUrl: './presence-dashboard.html',
   styleUrls: ['./presence-dashboard.css'],
-  imports: [AdvancedFilterComponent, ToolbarComponent, SummaryCardsComponent, PresenceTableComponent, AiSummaryModal, HttpClientModule, CommonModule, TimeIntervalFilter]
+  imports: [AdvancedFilterComponent, ToolbarComponent, SummaryCardsComponent, PresenceTableComponent, HttpClientModule, CommonModule, TimeIntervalFilter]
 })
 export class PresenceDashboardComponent implements OnInit, OnDestroy {
   private readonly soonMinutes = 5;
@@ -45,7 +44,6 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
   public selectedTableHeaders: string[] = [];
   public isTimeIntervalFilterVisible = false;
 
-  @ViewChild('aiSummaryModal') aiSummaryModal!: AiSummaryModal;
   private locationId!: number;
 
   constructor(
@@ -54,18 +52,6 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
     private readonly route: ActivatedRoute
   ) { }
 
-  openSummaryModal() {
-    console.log('[AI Modal] openSummaryModal called.');
-    if (this.aiSummaryModal) {
-      this.presenceState.presences.subscribe(presences => {
-        this.aiSummaryModal.currentFilteredData = presences;
-      });
-      this.presenceState.filters.subscribe(filters => {
-        this.aiSummaryModal.filters = filters;
-      });
-      this.aiSummaryModal.openModal();
-    }
-  }
 
   get view(): 'entry' | 'exit' {
     let currentView: 'entry' | 'exit' = 'entry';
@@ -103,10 +89,10 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
     this.presenceState.setLoading(true);
 
     const finalFilters = isFiltered ?
-      filters.addFilter('presence.moduleSession.module.coBuildSpace.spaceId', 'eq', [this.locationId]) :
+      filters.addFilter('presence.session.module.coBuildSpace.spaceId', 'eq', [this.locationId]) :
       new GenericFilterRequest()
         .addFilter('presence.reservationDate', 'between', [], startDate, endDate)
-        .addFilter('presence.moduleSession.module.coBuildSpace.spaceId', 'eq', [this.locationId]);
+        .addFilter('presence.session.module.coBuildSpace.spaceId', 'eq', [this.locationId]);
 
     return view === 'entry' ?
       this.apiService.filterEntryPresences(finalFilters, pageable) :
@@ -242,7 +228,7 @@ export class PresenceDashboardComponent implements OnInit, OnDestroy {
 
   onModuleCardSelected(module: string): void {
     const request = new GenericFilterRequest()
-      .addFilter('presence.moduleSession.module.title', 'like', [module])
+      .addFilter('presence.session.module.title', 'like', [module])
       .addFilter('presence.reservationDate', 'between', [], PRESENCE_DASHBOARD_CONSTANTS.startDate, PRESENCE_DASHBOARD_CONSTANTS.endDate);
     this.onFilterChange(request);
   }

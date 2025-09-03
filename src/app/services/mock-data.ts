@@ -1,4 +1,5 @@
-import { SiteEntryPresence, SiteExitPresence, Page } from '../models/presence';
+import { SiteEntryPresence, SiteExitPresence } from '../models/presence';
+import {  Page } from '../models/api-response';
 
 
 export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [

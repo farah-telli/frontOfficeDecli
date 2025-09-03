@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { GenericFilterRequest } from '../models/generic-filter-request';
-import { SiteEntryPresence, SiteExitPresence, Page, ApiResponse } from '../models/presence';
+import { SiteEntryPresence, SiteExitPresence } from '../models/presence';
+import { ApiResponse, Page } from '../models/api-response';
 import { MOCK_ENTRY_PAGE, MOCK_EXIT_PAGE, MOCK_ENTRY_PRESENCES, MOCK_EXIT_PRESENCES } from './mock-data';
 
 @Injectable({

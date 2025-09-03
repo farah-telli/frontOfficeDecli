@@ -8,7 +8,7 @@ import { debounceTime } from 'rxjs/operators';
 })
 export class InfiniteScrollDirective implements OnDestroy {
   @Output() scrolledToEnd = new EventEmitter<void>();
-  private scrollSubject = new Subject<void>();
+  private readonly scrollSubject = new Subject<void>();
 
   constructor() {
     this.scrollSubject.pipe(

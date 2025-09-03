@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { SiteEntryPresence, SiteExitPresence, Page } from '../models/presence';
+import { SiteEntryPresence, SiteExitPresence } from '../models/presence';
+import {  Page } from '../models/api-response';
 import { GenericFilterRequest } from '../models/generic-filter-request';
 
 

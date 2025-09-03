@@ -1,36 +1,12 @@
-
-export interface ApiResponse<T> {
-  success: boolean;
-  message: string;
-  data: T;
-  error: string | null;
-  timestamp: string;
-}
-
-// This interface represents the structure of a paginated response from the Spring Boot backend.
-export interface Page<T> {
-  content: T[];
-  pageable: any;
-  last: boolean;
-  totalPages: number;
-  totalElements: number;
-  size: number;
-  number: number;
-  sort: any;
-  first: boolean;
-  numberOfElements: number;
-  empty: boolean;
-}
-
 // Base Presence DTO (Matches presence_managment.dto.PresenceDTO)
 export interface Presence {
   id: number;
-  updateTime: string; // ISO date string
-  reservationDate: string; // ISO date string
+  updateTime: string;
+  reservationDate: string;
   pupilName: string;
   present: boolean;
   parentName: string;
-  lastUpdated: string; // ISO date string
+  lastUpdated: string;
   childId: number;
   organizingTeamId?: number;
   parentId: number;
