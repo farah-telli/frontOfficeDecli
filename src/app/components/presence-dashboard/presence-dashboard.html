@@ -5,12 +5,6 @@
       <h1 class="text-3xl font-bold text-gray-800">Presence Management</h1>
       <p class="text-gray-500 mt-1">Live dashboard for monitoring child presence.</p>
     </div>
-    <!-- AI Summary Button -->
-    <button
-      class="bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-indigo-700 transition-colors duration-200 flex items-center"
-      (click)="openSummaryModal()">
-      <i class="fas fa-wand-magic-sparkles mr-2"></i> Generate Daily Summary
-    </button>
   </header>
 
   <div class="presence-dashboard-content">
@@ -20,17 +14,32 @@
       (moduleSelected)="onModuleCardSelected($event)"
     ></app-summary-cards>
 
-    <!-- Filter Controls -->
-    <app-filter-controls [activeView]="(presenceState.view | async)!" (viewChanged)="setView($event)" (filtersChanged)="onFilterChange($event)">
-    </app-filter-controls>
+    <!-- Toolbar -->
+    <app-toolbar 
+      [activeView]="(presenceState.view | async)!" 
+      [allHeaders]="allTableHeaders"
+      (viewChanged)="setView($event)"
+      (filtersChanged)="onFilterChange($event)"
+      (searchQueryChanged)="onSearchQueryChanged($event)"
+      (selectionChange)="onColumnSelectionChange($event)"
+      (timeIntervalFilterToggled)="onTimeIntervalFilterToggled()">
+    </app-toolbar>
+
+    <!-- Time Interval Filter -->
+    @if(isTimeIntervalFilterVisible){
+      <app-time-interval-filter (dateTimeChange)="onDateTimeChange($event)"></app-time-interval-filter>
+    }
 
     <!-- Presence Table -->
-    <app-presence-table [view]="(presenceState.view | async)!" [headers]="headers" [data]="(presenceState.presences | async)!" [isLoading]="(presenceState.loading | async)!"
-      (loadMore)="loadMoreData()">
+    <app-presence-table 
+      [view]="(presenceState.view | async)!" 
+      [headers]="headers" 
+      [data]="(presenceState.presences | async)!" 
+      [isLoading]="(presenceState.loading | async)!"
+      [isLoadingMore]="loadingMore"
+      (loadMore)="loadMoreData()"
+      (sortChange)="onSortChange($event)">
     </app-presence-table>
   </div>
-  <!-- AI Summary Modal Component -->
-  <app-ai-summary-modal #aiSummaryModal [currentFilteredData]="(presenceState.presences | async)!" [filters]="(presenceState.filters | async)!">
-  </app-ai-summary-modal>
   <app-advanced-filter (filtersApplied)="onFilterChange($event)"></app-advanced-filter>
 </div>

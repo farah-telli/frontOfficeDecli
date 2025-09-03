@@ -1,0 +1,91 @@
+<div class="card p-6 mb-8">
+  <form [formGroup]="filterForm">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 items-end">
+      <!-- Start Date Filter -->
+      <!-- <div>
+        <label for="start-date-filter" class="block text-sm font-medium text-gray-700">Start Date</label>
+        <input type="datetime-local" id="start-date-filter"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+          formControlName="startDate">
+      </div> -->
+      <!-- End Date Filter -->
+      <!-- <div>
+        <label for="end-date-filter" class="block text-sm font-medium text-gray-700">End Date</label>
+        <input type="datetime-local" id="end-date-filter"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+          formControlName="endDate">
+      </div> -->
+      <!-- Location Filter -->
+      <!-- <div>
+        <label for="location-filter" class="block text-sm font-medium text-gray-700">Location</label>
+        <input type="text" id="location-filter"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+          formControlName="location" placeholder="e.g., Tunis Tech Kids">
+      </div> -->
+      <!-- Module Filter -->
+      <!-- <div>
+        <label for="module-filter" class="block text-sm font-medium text-gray-700">Module</label>
+        <input type="text" id="module-filter"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+          formControlName="module" placeholder="e.g., Creative Coding">
+      </div> -->
+      <!-- Search Button -->
+      <div>
+        <button type="button" (click)="toggleSearch()" class="hover:text-white p-2 rounded-md hover:bg-gray-700" title="Search"><i
+            class="fas fa-search"></i></button>
+        @if (isSearchVisible) {
+        <input type="text" id="search-filter"
+          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+          (input)="onSearch($event)" placeholder="e.g., John Doe">
+        }
+      </div>
+      <!-- Refresh Button -->
+      <div>
+        <button type="button" (click)="refreshPage()" class="hover:text-white p-2 rounded-md hover:bg-gray-700" title="Refresh"><i
+            class="fas fa-sync-alt"></i></button>
+      </div>
+      <!-- View Toggle Buttons -->
+      <div class="flex space-x-2">
+        <button type="button" (click)="switchView('entry')" class="flex-1 px-4 py-2 rounded-md font-medium transition-colors duration-200
+            focus:outline-none
+            " [ngClass]="activeView === 'entry'
+            ? 'bg-indigo-600 text-white shadow'
+            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
+          <!-- <i class="fas fa-arrow-right-to-bracket mr-2"></i> -->
+          <i class="fas fa-table-list"></i>
+          Entry List
+        </button>
+        <button type="button" (click)="switchView('exit')" class="flex-1 px-4 py-2 rounded-md font-medium transition-colors duration-200
+            focus:outline-none
+            " [ngClass]="activeView === 'exit'
+            ? 'bg-indigo-600 text-white shadow'
+            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'">
+          <!-- <i class="fas fa-arrow-right-from-bracket"></i> -->
+          <i class="fas fa-table-cells"></i>
+          Exit List
+        </button>
+      </div>
+      <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-3 w-full">
+
+        @if (isDirty) {
+          <button type="button" (click)="applyFilters()"
+            class="flex items-center justify-center px-4 py-2 rounded-md bg-indigo-600 text-white font-semibold shadow hover:bg-indigo-700 transition-colors duration-200 w-full md:w-auto">
+            <i class="fas fa-check mr-2"></i>Apply Filters
+          </button>
+        }
+        <!-- <button *ngIf="isFiltered$ | async" type="button" (click)="resetFilters()" class="flex items-center justify-center px-4 py-2 rounded-md bg-gray-100 text-gray-700 font-semibold shadow hover:bg-gray-200 transition-colors duration-200 w-full md:w-auto">
+          <i class="fas fa-undo mr-2"></i>Reset
+        </button>
+        <button *ngIf="isDirty" type="button" (click)="cancelFilters()" class="flex items-center justify-center px-4 py-2 rounded-md bg-red-500 text-white font-semibold shadow hover:bg-red-600 transition-colors duration-200 w-full md:w-auto">
+          <i class="fas fa-times mr-2"></i>Cancel
+        </button> -->
+        <button type="button" (click)="openAdvancedFilter()" title="Open Advanced Filter"
+          class="flex items-center justify-center px-4 py-2 rounded-md bg-green-500 text-white font-semibold shadow hover:bg-green-600 transition-colors duration-200 w-full md:w-auto">
+          <i class="fas fa-filter mr-2"></i>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+<!-- Advanced Filter Modal Component -->
+<app-advanced-filter></app-advanced-filter>

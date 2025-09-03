@@ -1,4 +1,6 @@
-import { SiteEntryPresence, SiteExitPresence, Page } from '../models/presence';
+import { SiteEntryPresence, SiteExitPresence } from '../models/presence';
+import {  Page } from '../models/api-response';
+
 
 export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
   {
@@ -14,7 +16,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 1,
       organizingTeamId: 9,
       parentId: 1,
-      session: {
+      moduleSession: {
         sessionId: 1,
         date: '2025-07-20T23:00:00.000+00:00',
         startTime: '09:00:00',
@@ -45,7 +47,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 2,
       organizingTeamId: 10,
       parentId: 2,
-      session: {
+      moduleSession: {
         sessionId: 2,
         date: '2025-07-21T23:00:00.000+00:00',
         startTime: '10:00:00',
@@ -76,7 +78,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 3,
       organizingTeamId: 11,
       parentId: 3,
-      session: {
+      moduleSession: {
         sessionId: 3,
         date: '2025-07-22T23:00:00.000+00:00',
         startTime: '11:00:00',
@@ -107,7 +109,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 4,
       organizingTeamId: 12,
       parentId: 4,
-      session: {
+      moduleSession: {
         sessionId: 4,
         date: '2025-07-23T23:00:00.000+00:00',
         startTime: '12:00:00',
@@ -138,7 +140,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 5,
       organizingTeamId: 13,
       parentId: 5,
-      session: {
+      moduleSession: {
         sessionId: 5,
         date: '2025-07-24T23:00:00.000+00:00',
         startTime: '13:00:00',
@@ -169,7 +171,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 6,
       organizingTeamId: 14,
       parentId: 6,
-      session: {
+      moduleSession: {
         sessionId: 6,
         date: '2025-07-25T23:00:00.000+00:00',
         startTime: '14:00:00',
@@ -200,7 +202,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 7,
       organizingTeamId: 15,
       parentId: 7,
-      session: {
+      moduleSession: {
         sessionId: 7,
         date: '2025-07-26T23:00:00.000+00:00',
         startTime: '15:00:00',
@@ -231,7 +233,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 8,
       organizingTeamId: 16,
       parentId: 8,
-      session: {
+      moduleSession: {
         sessionId: 8,
         date: '2025-07-27T23:00:00.000+00:00',
         startTime: '16:00:00',
@@ -262,7 +264,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 9,
       organizingTeamId: 17,
       parentId: 9,
-      session: {
+      moduleSession: {
         sessionId: 9,
         date: '2025-07-28T23:00:00.000+00:00',
         startTime: '17:00:00',
@@ -293,7 +295,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 10,
       organizingTeamId: 18,
       parentId: 10,
-      session: {
+      moduleSession: {
         sessionId: 10,
         date: '2025-07-29T23:00:00.000+00:00',
         startTime: '18:00:00',
@@ -324,7 +326,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
       childId: 11,
       organizingTeamId: 19,
       parentId: 11,
-      session: {
+      moduleSession: {
         sessionId: 11,
         date: '2025-07-30T23:00:00.000+00:00',
         startTime: '19:00:00',
@@ -344,7 +346,7 @@ export const MOCK_ENTRY_PRESENCES: SiteEntryPresence[] = [
   }
 ];
 
-export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
+export const MOCK_EXIT_PRESENCES: SiteExitPresence[] =[
   {
     id: 1,
     presence: {
@@ -358,7 +360,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 1,
       organizingTeamId: 9,
       parentId: 1,
-      session: {
+      moduleSession: {
         sessionId: 1,
         date: '2025-07-20T23:00:00.000+00:00',
         startTime: '09:00:00',
@@ -393,7 +395,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 2,
       organizingTeamId: 10,
       parentId: 2,
-      session: {
+      moduleSession: {
         sessionId: 2,
         date: '2025-07-21T23:00:00.000+00:00',
         startTime: '10:00:00',
@@ -428,7 +430,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 3,
       organizingTeamId: 11,
       parentId: 3,
-      session: {
+      moduleSession: {
         sessionId: 3,
         date: '2025-07-22T23:00:00.000+00:00',
         startTime: '11:00:00',
@@ -463,7 +465,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 4,
       organizingTeamId: 12,
       parentId: 4,
-      session: {
+      moduleSession: {
         sessionId: 4,
         date: '2025-07-23T23:00:00.000+00:00',
         startTime: '12:00:00',
@@ -498,7 +500,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 5,
       organizingTeamId: 13,
       parentId: 5,
-      session: {
+      moduleSession: {
         sessionId: 5,
         date: '2025-07-24T23:00:00.000+00:00',
         startTime: '13:00:00',
@@ -533,7 +535,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 6,
       organizingTeamId: 14,
       parentId: 6,
-      session: {
+      moduleSession: {
         sessionId: 6,
         date: '2025-07-25T23:00:00.000+00:00',
         startTime: '14:00:00',
@@ -568,7 +570,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 7,
       organizingTeamId: 15,
       parentId: 7,
-      session: {
+      moduleSession: {
         sessionId: 7,
         date: '2025-07-26T23:00:00.000+00:00',
         startTime: '15:00:00',
@@ -603,7 +605,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 8,
       organizingTeamId: 16,
       parentId: 8,
-      session: {
+      moduleSession: {
         sessionId: 8,
         date: '2025-07-27T23:00:00.000+00:00',
         startTime: '16:00:00',
@@ -638,7 +640,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 9,
       organizingTeamId: 17,
       parentId: 9,
-      session: {
+      moduleSession: {
         sessionId: 9,
         date: '2025-07-28T23:00:00.000+00:00',
         startTime: '17:00:00',
@@ -673,7 +675,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 10,
       organizingTeamId: 18,
       parentId: 10,
-      session: {
+      moduleSession: {
         sessionId: 10,
         date: '2025-07-29T23:00:00.000+00:00',
         startTime: '18:00:00',
@@ -708,7 +710,7 @@ export const MOCK_EXIT_PRESENCES: SiteExitPresence[] = [
       childId: 11,
       organizingTeamId: 19,
       parentId: 11,
-      session: {
+      moduleSession: {
         sessionId: 11,
         date: '2025-07-30T23:00:00.000+00:00',
         startTime: '19:00:00',

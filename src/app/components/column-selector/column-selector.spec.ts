@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AiSummaryModal } from './ai-summary-modal';
+import { ColumnSelector } from './column-selector';
 
-describe('AiSummaryModal', () => {
-  let component: AiSummaryModal;
-  let fixture: ComponentFixture<AiSummaryModal>;
+describe('ColumnSelector', () => {
+  let component: ColumnSelector;
+  let fixture: ComponentFixture<ColumnSelector>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AiSummaryModal]
+      imports: [ColumnSelector]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AiSummaryModal);
+    fixture = TestBed.createComponent(ColumnSelector);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

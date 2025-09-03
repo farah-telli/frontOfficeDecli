@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule } from '@angular/forms';
+import { Component, EventEmitter, Output, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { GenericFilterRequest, FilterCriteria } from '../../models/presence';
+import { GenericFilterRequest, FilterCriteria } from '../../models/generic-filter-request';
+import { filterableFields, operators } from './advanced-filter.constant';
 
 @Component({
   selector: 'app-advanced-filter',
@@ -10,62 +11,118 @@ import { GenericFilterRequest, FilterCriteria } from '../../models/presence';
   styleUrls: ['./advanced-filter.css'],
   imports: [CommonModule, ReactiveFormsModule]
 })
-export class AdvancedFilterComponent {
+export class AdvancedFilterComponent implements OnInit {
   @Output() filtersApplied = new EventEmitter<GenericFilterRequest>();
   filterForm: FormGroup;
   showModal = false;
 
-  constructor(private fb: FormBuilder) {
+  filterableFields = filterableFields;
+  operators = operators;
+
+  constructor(private readonly fb: FormBuilder) {
     this.filterForm = this.fb.group({
+      root: this.createGroup(),
+      sortBy: ['presence.reservationDate'],
+      sortDirection: ['DESC']
+    });
+  }
+  ngOnInit(): void {
+    this.resetForm();
+  }
+
+
+  resetForm(): void {
+    this.filterForm.setControl('root', this.createGroup());
+  }
+
+  createGroup(): FormGroup {
+    return this.fb.group({
       logicalOperator: ['and'],
-      filters: this.fb.array([])
+      not: [false],
+      children: this.fb.array([this.createFilter()])
     });
   }
 
-  get filters(): FormArray {
-    return this.filterForm.get('filters') as FormArray;
+  createFilter(): FormGroup {
+    return this.fb.group({
+      field: ['', Validators.required],
+      operator: ['eq', Validators.required],
+      value: [''],
+      from: [''],
+      to: ['']
+    });
   }
 
-  addFilter(): void {
-    this.filters.push(this.fb.group({
-      field: [''],
-      operator: ['eq'],
-      value: ['']
-    }));
+  getRoot(): FormGroup {
+    return this.filterForm.get('root') as FormGroup;
   }
 
-  removeFilter(index: number): void {
-    this.filters.removeAt(index);
+  getChildren(group: AbstractControl): FormArray {
+    return (group as FormGroup).get('children') as FormArray;
+  }
+
+  isGroup(control: AbstractControl): boolean {
+    return (control as FormGroup).controls['children'] instanceof FormArray;
+  }
+
+  addGroup(parentGroup: AbstractControl): void {
+    this.getChildren(parentGroup).push(this.createGroup());
+  }
+
+  addFilter(parentGroup: AbstractControl): void {
+    this.getChildren(parentGroup).push(this.createFilter());
+  }
+
+  removeControl(parentGroup: AbstractControl, index: number): void {
+    this.getChildren(parentGroup).removeAt(index);
   }
 
   applyFilters(): void {
-    const formValue = this.filterForm.value;
-    const request: GenericFilterRequest = { filters: {} };
-
-    if (formValue.logicalOperator === 'and') {
-      request.and = formValue.filters.map((filter: any) => {
-        const criteria: FilterCriteria = {
-          operator: filter.operator,
-          values: [filter.value]
-        };
-        return { filters: { [filter.field]: criteria } };
-      });
-    } else if (formValue.logicalOperator === 'or') {
-      request.or = formValue.filters.map((filter: any) => {
-        const criteria: FilterCriteria = {
-          operator: filter.operator,
-          values: [filter.value]
-        };
-        return { filters: { [filter.field]: criteria } };
-      });
+    if (this.filterForm.invalid) {
+      return;
     }
+
+    const formValue = this.filterForm.value;
+    const request = this.buildRequest(formValue.root);
 
     this.filtersApplied.emit(request);
     this.closeModal();
   }
 
+  buildRequest(groupValue: any): GenericFilterRequest {
+    const request = new GenericFilterRequest();
+    const childrenRequests = groupValue.children.map((child: any) => {
+      if (child.children) {
+        return this.buildRequest(child);
+      } else {
+        const filter = new GenericFilterRequest();
+        if (child.operator === 'between') {
+          filter.addFilter(child.field, child.operator, [], child.from, child.to);
+        } else if (child.operator !== 'null' && child.operator !== 'notnull') {
+          filter.addFilter(child.field, child.operator, [child.value]);
+        } else {
+          filter.addFilter(child.field, child.operator);
+        }
+        return filter;
+      }
+    });
+
+    if (groupValue.logicalOperator === 'and') {
+      childrenRequests.forEach((r: GenericFilterRequest) => request.addAnd(r));
+    } else {
+      childrenRequests.forEach((r: GenericFilterRequest) => request.addOr(r));
+    }
+
+    if (groupValue.not) {
+      const notRequest = new GenericFilterRequest();
+      notRequest.setNot(request);
+      return notRequest;
+    }
+
+    return request;
+  }
+
   openModal(): void {
-    console.log('Opening modal');
     this.showModal = true;
   }
 

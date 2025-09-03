@@ -1,0 +1,18 @@
+<div class="card p-6 mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 items-end" [formGroup]="filterForm">
+  <div class="form-group flex flex-col gap-1">
+    <label for="date" class="text-sm font-medium text-gray-700">Date</label>
+    <input type="date" id="date" formControlName="date" class="form-control px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+  </div>
+  <div class="form-group flex flex-col gap-1">
+    <label for="startTime" class="text-sm font-medium text-gray-700">Start Time</label>
+    <input type="time" id="startTime" formControlName="startTime" class="form-control px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+  </div>
+  <div class="form-group flex flex-col gap-1">
+    <label for="interval" class="text-sm font-medium text-gray-700">Interval (minutes)</label>
+    <input type="number" id="interval" formControlName="interval" class="form-control px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+  </div>
+  <div class="form-group flex flex-row gap-2 justify-between">
+    <button (click)="previousInterval()" class="btn btn-secondary px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition">Previous</button>
+    <button (click)="nextInterval()" class="btn btn-secondary px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition">Next</button>
+  </div>
+</div>

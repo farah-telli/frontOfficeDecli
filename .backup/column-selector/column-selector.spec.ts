@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PresenceTable } from './presence-table';
+import { ColumnSelector } from './column-selector';
 
-describe('PresenceTable', () => {
-  let component: PresenceTable;
-  let fixture: ComponentFixture<PresenceTable>;
+describe('ColumnSelector', () => {
+  let component: ColumnSelector;
+  let fixture: ComponentFixture<ColumnSelector>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PresenceTable]
+      imports: [ColumnSelector]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(PresenceTable);
+    fixture = TestBed.createComponent(ColumnSelector);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
