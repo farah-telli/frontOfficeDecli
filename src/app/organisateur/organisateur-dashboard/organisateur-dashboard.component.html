@@ -1,0 +1,194 @@
+<div class="page-container">
+  <app-sidebar-organisateur (logoutEvent)="logout()"></app-sidebar-organisateur>
+
+  <!-- Contenu principal -->
+  <div class="main-content">
+    <h2>Liste des Réservations</h2>
+
+    <!-- 🔍 Dynamic Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-left">
+        <!-- Multi-select Space Filter -->
+        <div class="filter-dropdown">
+          <label>🏢 Espaces CoBuild:</label>
+          <div class="dropdown-container">
+            <div class="selected-options">
+              <span *ngFor="let spaceId of selectedSpaceIds" class="selected-tag">
+                {{ getSpaceName(spaceId) }}
+                <button (click)="removeSpaceFilter(spaceId)">×</button>
+              </span>
+            </div>
+            <select name="spaceSelect" (change)="onSpaceSelectionChange($event)">
+              <option value="">+ Ajouter un espace</option>
+              <option *ngFor="let space of availableSpaces" [value]="space.spaceId">
+                {{ space.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Multi-select Module Filter -->
+        <div class="filter-dropdown">
+          <label>🏷️ Modules:</label>
+          <div class="dropdown-container">
+            <div class="selected-options">
+              <span *ngFor="let moduleId of selectedModuleIds" class="selected-tag">
+                {{ getModuleTitle(moduleId) }}
+                <button (click)="removeModuleFilter(moduleId)">×</button>
+              </span>
+            </div>
+            <select name="moduleSelect" (change)="onModuleSelectionChange($event)">
+              <option value="">+ Ajouter un module</option>
+              <option *ngFor="let module of availableModules" [value]="module.id">
+                {{ module.title }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Date Filters -->
+        <div class="date-filters">
+          <label>Du :</label>
+          <input type="date" [(ngModel)]="startDate" (change)="applyFilters()" />
+          <label>Au :</label>
+          <input type="date" [(ngModel)]="endDate" (change)="applyFilters()" />
+        </div>
+      </div>
+
+      <div class="filter-right">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="🔍 Rechercher..."
+          [(ngModel)]="searchTerm"
+          (input)="applyFilters()"
+        />
+
+        <!-- Clear Filters Button -->
+        <button
+          *ngIf="hasActiveFilters()"
+          class="btn-clear"
+          (click)="clearFilters()"
+          title="Effacer tous les filtres">
+          🗑️ Effacer ({{ getActiveFilterCount() }})
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Filters Display -->
+    <div *ngIf="hasActiveFilters()" class="active-filters">
+      <h4>🔍 Filtres actifs:</h4>
+      <div class="filter-tags">
+        <span *ngFor="let spaceId of selectedSpaceIds" class="filter-tag space">
+          🏢 {{ getSpaceName(spaceId) }}
+          <button (click)="removeSpaceFilter(spaceId)">×</button>
+        </span>
+        <span *ngFor="let moduleId of selectedModuleIds" class="filter-tag module">
+          🏷️ {{ getModuleTitle(moduleId) }}
+          <button (click)="removeModuleFilter(moduleId)">×</button>
+        </span>
+      </div>
+    </div>
+
+    <!-- Bouton Ajouter -->
+    <div class="filter-bar">
+      <button class="btn-add" (click)="openAddPopup()">Ajouter une réservation</button>
+    </div>
+
+    <!-- Popup -->
+    <div class="popup-overlay" *ngIf="showAddPopup">
+      <div class="popup">
+        <h3>Nouvelle Réservation</h3>
+        <form (ngSubmit)="addReservation()">
+          <label>Enfant :</label>
+          <input type="text" [(ngModel)]="newReservation.childName" name="childName" required />
+
+          <label>Parent :</label>
+          <input type="text" [(ngModel)]="newReservation.parentName" name="parentName" required />
+
+          <label>Téléphone :</label>
+          <input type="text" [(ngModel)]="newReservation.phone" name="phone" required />
+
+          <label>Module :</label>
+          <select [(ngModel)]="newReservation.moduleName" name="moduleName">
+            <option *ngFor="let m of modulesDisponibles" [value]="m">{{ m }}</option>
+          </select>
+
+          <label>CoBuild Space :</label>
+          <select [(ngModel)]="newReservation.cobuildSpaceName" name="cobuildSpaceName">
+            <option *ngFor="let s of cobuildSpacesDisponibles" [value]="s">{{ s }}</option>
+          </select>
+
+          <label>Date :</label>
+          <input type="date" [(ngModel)]="newReservation.sessionDate" name="sessionDate" required />
+
+          <div class="popup-actions">
+            <button type="submit" class="btn-confirm">Sauvegarder</button>
+            <button type="button" class="btn-cancel" (click)="cancelAdd()">Annuler</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ✅ Liste des réservations avec SCROLL -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" (change)="toggleAllSelection($event)" /></th>
+            <th>Enfant</th>
+            <th>Parent</th>
+            <th>Téléphone</th>
+            <th>Module</th>
+            <th>Cobuild Space</th>
+            <th>Tranche</th>
+            <th>Date</th>
+            <th>Statut</th>
+            <th>Annulation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of filteredReservations()">
+            <td><input type="checkbox" [(ngModel)]="r.selected" /></td>
+            <td>{{ r.childName }}</td>
+            <td>{{ r.parentName }}</td>
+            <td>{{ r.phone }}</td>
+            <td>{{ r.moduleName }}</td>
+            <td>{{ r.cobuildSpaceName }}</td>
+            <td>
+              <span
+                class="badge"
+                [ngClass]="{
+                  'tranche-1316': r.sessionTime.includes('13'),
+                  'tranche-0812': r.sessionTime.includes('08') || r.sessionTime.includes('09')
+                }">
+                {{ getTrancheFromTime(r.sessionTime) }}
+              </span>
+            </td>
+            <td>
+              <button class="jour">
+                {{ r.sessionDate ? (r.sessionDate | date:'dd/MM/yyyy') : '—' }}
+              </button>
+            </td>
+            <td>
+            
+                {{ r.status }}
+              
+            </td>
+            <td class="centered-cell">
+              <label class="custom-switch cancel">
+                <input type="checkbox" [(ngModel)]="r.annule" (change)="onAnnulerSeance(r)" />
+                <span class="slider red"></span>
+              </label>
+              <div class="label">{{ r.annule ? 'Annulé' : 'Annuler' }}</div>
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredReservations().length === 0">
+            <td colspan="10" class="text-center">Aucune réservation trouvée</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

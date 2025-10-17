@@ -1,0 +1,211 @@
+<div class="page-container">
+
+  <div class="sidebar">
+    <div class="logo-container">
+      <img src="img/logoo.png" alt="Logo DecliTech" class="logo-img" />
+    </div>
+    <nav class="menu">
+      <a routerLink="/dashboard-regulation">Dashboard</a>
+      <a routerLink="/parent">Parents</a>
+      <a class="active" routerLink="/team-regulation">Parents et enfants</a>
+      <a routerLink="/">Notion</a>
+      <a (click)="logout()">🔒 Déconnecter</a>
+
+    </nav>
+  </div>
+
+    <div class="main-content">
+        <h2>Gestion des Parents et Enfants</h2>
+    <div class="filter-bar">
+    <button class="btn-add" (click)="openAddParentModal()" aria-label="Ajouter un parent">Ajouter un Parent</button>
+    
+    <div class="filter-right">
+            <input type="text" [(ngModel)]="searchTerm" class="filter-search-input" (ngModelChange)="onSearchChange()" placeholder="🔍 Rechercher..." />
+        </div>
+    </div>
+
+    <div class="filter-date-container">
+    <label>Du :</label>
+    <input type="date" [(ngModel)]="startDate">
+
+    <label>Au :</label>
+    <input type="date" [(ngModel)]="endDate">
+
+    <button (click)="filterByDate()">Filtrer</button>
+    </div>
+
+
+    <table>
+      <thead>
+        <tr>
+          <th><input type="checkbox" /></th>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Téléphone</th>
+          <th>registrationDate</th>
+          <th>Nombre d'enfants</th>
+          <th>Enfants</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let parent of paginatedParents; trackBy: trackByParentId">
+          <td><input type="checkbox" /></td>
+          <td>{{ parent.firstName }} {{ parent.lastName }}</td>
+          <td>{{ parent.email }}</td>
+          <td>{{ parent.phone }}</td>
+          <td>{{ parent.registrationDate | date: 'dd/MM/yyyy' }}</td>
+          <td>{{ parent.children?.length || 0 }}</td>
+          <td>
+         <span *ngFor="let child of parent.children; let last = last">
+        {{ child.firstName }} {{ child.lastName }} 
+        (<span class="child-age">{{ child.age }} ans</span>)
+        <span *ngIf="!last">, </span>
+        </span>
+
+          </td>
+          <td>
+            <button type="button" class="btn-add" (click)="openAddChildModal(parent.id)" aria-label="Ajouter un enfant">Ajouter enfant</button>
+          </td>
+      
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goPrev()" [disabled]="currentPage === 1">Précédent</button>
+
+      <button *ngFor="let page of [].constructor(totalPages); let i = index"
+              (click)="goToPage(i + 1)"
+              [class.active]="currentPage === i + 1">
+        {{ i + 1 }}
+      </button>
+
+      <button (click)="goNext()" [disabled]="currentPage === totalPages">Suivant</button>
+    </div>
+
+    <div class="modal modal-add-parent" *ngIf="showAddParentModal">
+      <div class="modal-content">
+        <h3>Ajouter un Parent avec Enfants</h3>
+        <form [formGroup]="addParentForm" (ngSubmit)="onAddParent()">
+
+          <label for="parentFirstName">Prénom :</label>
+          <input id="parentFirstName" type="text" name="parentFirstName" formControlName="firstName" />
+          <div *ngIf="isFieldInvalid(addParentForm, 'firstName')" class="error">
+            {{ getFieldError(addParentForm, 'firstName') }}
+          </div>
+
+          <label for="parentLastName">Nom :</label>
+          <input id="parentLastName" type="text" name="parentLastName" formControlName="lastName" />
+          <div *ngIf="isFieldInvalid(addParentForm, 'lastName')" class="error">
+            {{ getFieldError(addParentForm, 'lastName') }}
+          </div>
+
+          <label for="parentEmail">Email :</label>
+          <input id="parentEmail" type="text" name="parentEmail" formControlName="email" />
+          <div *ngIf="isFieldInvalid(addParentForm, 'email')" class="error">
+            {{ getFieldError(addParentForm, 'email') }}
+          </div>
+
+          <label for="parentPhone">Téléphone :</label>
+          <input id="parentPhone" type="text" name="parentPhone" formControlName="phone" />
+          <div *ngIf="isFieldInvalid(addParentForm, 'phone')" class="error">
+            {{ getFieldError(addParentForm, 'phone') }}
+          </div>
+
+          <label for="parentPassword">Mot de passe :</label>
+          <input id="parentPassword" type="password" name="parentPassword" formControlName="password" placeholder="6 chiffres" />
+          <div *ngIf="isFieldInvalid(addParentForm,'password')" class="error">
+            Le mot de passe doit contenir exactement 6 chiffres
+          </div>
+
+          <hr />
+          <h4>Enfants</h4>
+
+          <div formArrayName="children">
+            <div *ngFor="let child of childrenControls.controls; let i=index" [formGroupName]="i" class="child-form-group">
+
+              <label for="childFirstName{{i}}">Prénom :</label>
+              <input id="childFirstName{{i}}" type="text" name="childFirstName{{i}}" formControlName="firstName" />
+              <div *ngIf="isFieldInvalid(child, 'firstName')" class="error">
+                {{ getFieldError(child, 'firstName') }}
+              </div>
+
+              <label for="childLastName{{i}}">Nom :</label>
+              <input id="childLastName{{i}}" type="text" name="childLastName{{i}}" formControlName="lastName" />
+              <div *ngIf="isFieldInvalid(child, 'lastName')" class="error">
+                {{ getFieldError(child, 'lastName') }}
+              </div>
+
+              <label for="childSexe{{i}}">Sexe :</label>
+              <select id="childSexe{{i}}" name="childSexe{{i}}" formControlName="sexe">
+                <option value="">-- Sélectionner --</option>
+                <option value="Masculin">Masculin</option>
+                <option value="Féminin">Féminin</option>
+              </select>
+              <div *ngIf="isFieldInvalid(child, 'sexe')" class="error">
+                {{ getFieldError(child, 'sexe') }}
+              </div>
+
+              <label for="childAge{{i}}">Âge :</label>
+              <input id="childAge{{i}}" type="number" name="childAge{{i}}" formControlName="age" />
+              <div *ngIf="isFieldInvalid(child, 'age')" class="error">
+                {{ getFieldError(child, 'age') }}
+              </div>
+
+              <hr />
+            </div>
+          </div>
+
+          <button type="button" (click)="addChild()" aria-label="Ajouter un enfant">Ajouter un enfant</button>
+
+          <br /><br />
+          <button type="submit" [disabled]="addParentForm.invalid">Ajouter le parent</button>
+          <button type="button" (click)="closeAddParentModal()">Annuler</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal modal-add-child" *ngIf="showAddChildModal">
+      <div class="modal-content">
+        <h3>Ajouter un Enfant</h3>
+        <form [formGroup]="addChildForm" (ngSubmit)="onAddChild()">
+
+          <label for="childFirstNameSingle">Prénom :</label>
+          <input id="childFirstNameSingle" type="text" name="childFirstNameSingle" formControlName="firstName" />
+          <div *ngIf="isFieldInvalid(addChildForm, 'firstName')" class="error">
+            {{ getFieldError(addChildForm, 'firstName') }}
+          </div>
+
+          <label for="childLastNameSingle">Nom :</label>
+          <input id="childLastNameSingle" type="text" name="childLastNameSingle" formControlName="lastName" />
+          <div *ngIf="isFieldInvalid(addChildForm, 'lastName')" class="error">
+            {{ getFieldError(addChildForm, 'lastName') }}
+          </div>
+
+          <label for="childSexeSingle">Sexe :</label>
+          <select id="childSexeSingle" name="childSexeSingle" formControlName="sexe">
+            <option value="">-- Sélectionner --</option>
+            <option value="Masculin">Masculin</option>
+            <option value="Féminin">Féminin</option>
+          </select>
+          <div *ngIf="isFieldInvalid(addChildForm, 'sexe')" class="error">
+            {{ getFieldError(addChildForm, 'sexe') }}
+          </div>
+
+          <label for="childAgeSingle">Âge :</label>
+          <input id="childAgeSingle" type="number" name="childAgeSingle" formControlName="age" />
+          <div *ngIf="isFieldInvalid(addChildForm, 'age')" class="error">
+            {{ getFieldError(addChildForm, 'age') }}
+          </div>
+
+          <input type="hidden" formControlName="parentId" />
+
+          <button type="submit" [disabled]="addChildForm.invalid">Ajouter</button>
+          <button type="button" (click)="closeAddChildModal()">Annuler</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>

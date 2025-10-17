@@ -1,0 +1,60 @@
+<div class="page-container">
+  <div class="sidebar">
+    <div class="logo-container">
+      <img src="img/logoo.png" alt="Logo DecliTech" class="logo-img" />
+    </div>
+    <nav class="menu">
+     <a routerLink="/dashboard" routerLinkActive="active">🏠 Accueil</a>
+      <a routerLink="/list-cobuildspaces" routerLinkActive="active">🏢 CoBuild Spaces</a>
+      <a routerLink="/list-users" routerLinkActive="active">👨‍💻 Utilisateurs</a>
+      <a routerLink="/list-modules" routerLinkActive="active">📦 Modules</a>
+      <a routerLink="/news" routerLinkActive="active">📦 News</a>
+      <a (click)="logout()">🔒 Déconnecter</a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <h2>{{ isEdit ? 'Modifier' : 'Ajouter' }} un CoBuildSpace</h2>
+
+    <form (ngSubmit)="onSubmit()" class="cobuildspace-form">
+      <div class="form-row">
+        <label for="name">Nom</label>
+        <input
+          id="name"
+          type="text"
+          [(ngModel)]="space.name"
+          name="name"
+          placeholder="Entrez le nom du CoBuildSpace"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="address">Adresse</label>
+        <input
+          id="address"
+          type="text"
+          [(ngModel)]="space.address"
+          name="address"
+          placeholder="Entrez l'adresse"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="status">Statut</label>
+        <select id="status" [(ngModel)]="space.actif" name="actif">
+          <option [ngValue]="true">Activé</option>
+          <option [ngValue]="false">Désactivé</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-submit">
+          {{ isEdit ? 'Mettre à jour' : 'Ajouter' }}
+        </button>
+        <a routerLink="/list-cobuildspaces" class="btn-cancel">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>

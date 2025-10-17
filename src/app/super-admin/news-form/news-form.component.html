@@ -1,0 +1,51 @@
+<div class="page-container">
+  <div class="sidebar">
+    <div class="logo-container">
+      <img src="img/logoo.png" alt="Logo DecliTech" class="logo-img" />
+    </div>
+    <nav class="menu">
+      <a routerLink="/dashboard" routerLinkActive="active">🏠 Accueil</a>
+      <a routerLink="/list-cobuildspaces" routerLinkActive="active">🏢 CoBuild Spaces</a>
+      <a routerLink="/list-users" routerLinkActive="active">👨‍💻 Utilisateurs</a>
+      <a routerLink="/list-modules" routerLinkActive="active">📦 Modules</a>
+      <a routerLink="/news" routerLinkActive="active">📰 News</a>
+      <a (click)="logout()">🔒 Déconnecter</a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <div class="form-card">
+      <h2 class="form-title">📰 Ajouter / Modifier une News</h2>
+      
+      <div class="form-row">
+        <label for="title">Titre</label>
+        <input type="text" id="title" [(ngModel)]="currentNews.title" name="title" placeholder="Entrez le titre de la news" />
+      </div>
+
+      <div class="form-row">
+        <label for="type">Type</label>
+        <select id="type" [(ngModel)]="currentNews.type" name="type">
+          <option value="info">Info</option>
+          <option value="event">Event</option>
+        </select>
+      </div>
+
+        <div class="form-row">
+        <label for="image">Image</label>
+        <input type="file" (change)="onFileSelected($event)" />
+        <img *ngIf="imagePreview" [src]="imagePreview" class="preview-image" />
+        </div>
+
+
+      <div class="form-row">
+        <label for="content">Contenu</label>
+        <textarea [(ngModel)]="currentNews.content" name="content" rows="6" placeholder="Saisissez le contenu de la news..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" (click)="saveNews()">💾 Enregistrer</button>
+        <button class="btn btn-secondary" (click)="cancel()">❌ Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>

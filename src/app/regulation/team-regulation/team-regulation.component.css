@@ -1,0 +1,604 @@
+.page-container {
+  display: flex;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.sidebar {
+  width: 220px;
+  background-color: #0097b2;
+  color: white;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+.logo-container {
+  text-align: center;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.logo-img {
+  width: 100px;
+}
+.logo-img {
+  width: 200px !important;
+  height: 200px !important;
+  object-fit: contain;
+  margin-bottom: 2px; /* réduit fortement l'espace */
+  display: block;
+}
+
+.debug-panel {
+  background: #f8f9fa !important;
+  border: 1px solid #dee2e6 !important;
+  padding: 10px !important;
+  margin: 10px 0 !important;
+  border-radius: 4px !important;
+  font-size: 12px !important;
+}
+
+.btn-debug {
+  background: #6c757d !important;
+  color: white !important;
+  border: none !important;
+  padding: 2px 8px !important;
+  margin: 2px !important;
+  border-radius: 3px !important;
+  cursor: pointer !important;
+  font-size: 11px !important;
+}
+
+.parents-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.parents-table th,
+.parents-table td {
+  border: 1px solid #dee2e6;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.parents-table th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+}
+
+.children-list {
+  max-width: 200px;
+}
+
+.child-badge {
+  display: inline-block;
+  background: #e9ecef;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+  margin: 2px;
+}
+
+.no-children {
+  color: #6c757d;
+  font-style: italic;
+}
+
+
+
+.menu a {
+  display: block;
+  color: white;
+  padding: 10px 15px;
+  text-decoration: none;
+  margin-bottom: 5px;
+  border-radius: 4px;
+}
+
+.menu a.active,
+.menu a:hover {
+  background-color: #34495e;
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  padding: 20px;
+  background: #ecf0f1;
+  overflow-y: auto;
+}
+
+.filter-bar {
+  margin-bottom: 15px;
+}
+
+.btn-add {
+  background-color: #2980b9;
+  border: none;
+  padding: 8px 12px;
+  color: white;
+  cursor: pointer;
+  border-radius: 4px;
+  margin-right: 10px;
+}
+
+.btn-add:disabled {
+  background-color: #95a5a6;
+  cursor: not-allowed;
+}
+
+.parents-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.parents-table th, .parents-table td {
+  padding: 10px;
+  border: 1px solid #bdc3c7;
+  text-align: left;
+}
+
+.child-badge {
+  background-color: #3498db;
+  color: white;
+  padding: 3px 6px;
+  border-radius: 12px;
+  margin-right: 5px;
+  font-size: 0.9em;
+}
+
+.no-children {
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+.loading-container, .error-container {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.spinner {
+  border: 6px solid #f3f3f3;
+  border-top: 6px solid #2980b9;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 10px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Overlay modal */
+.modal {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1100;
+  animation: fadeIn 0.3s ease forwards;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Animation fadeIn */
+@keyframes fadeIn {
+  from {opacity: 0;}
+  to {opacity: 1;}
+}
+
+/* Contenu modal */
+.modal-content {
+  padding: 32px 48px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+  box-sizing: border-box;
+  color: #333;
+  position: relative;
+  transition: transform 0.3s ease;
+  width: 80%;           
+  max-width: 650px;     
+  padding: 20px;       
+  margin: 40px auto;    
+  background-color: white;
+  border-radius: 8px;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  background-color: #f9f9f9;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.filter-right {
+  margin-left: auto; /* pousse à droite */
+}
+
+.filter-search-input {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  width: 180px;  /* barre plus fine */
+  font-size: 14px;
+}
+
+
+
+/* Titres */
+.modal-content h3 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  margin-bottom: 28px;
+  text-align: center;
+  color: #222;
+  letter-spacing: 0.02em;
+}
+
+.modal-content h4 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a73e8;
+  border-bottom: 2.5px solid #1a73e8;
+  padding-bottom: 6px;
+  margin-bottom: 22px;
+  margin-top: 36px;
+}
+
+/* Labels */
+.modal-content label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 6px;
+}
+
+/* Inputs and selects */
+.modal-content input[type="text"],
+.modal-content input[type="password"],
+.modal-content input[type="number"],
+.modal-content select {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 1.05rem;
+  border: 1.8px solid #ccc;
+  border-radius: 8px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  box-sizing: border-box;
+  color: #222;
+}
+
+.modal-content input[type="text"]:focus,
+.modal-content input[type="password"]:focus,
+.modal-content input[type="number"]:focus,
+.modal-content select:focus {
+  border-color: #1a73e8;
+  box-shadow: 0 0 10px #1a73e8aa;
+  outline: none;
+}
+
+/* Erreurs */
+.error {
+  color: #d93025;
+  font-size: 0.85rem;
+  margin-top: -10px;
+  margin-bottom: 14px;
+  font-weight: 600;
+  font-style: italic;
+}
+
+/* Form group for children */
+.child-form-group {
+  background: #f5f8ff;
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  border: 1.5px solid #d2d9f7;
+  box-shadow: inset 0 2px 4px #e5ecff;
+}
+
+/* HR */
+.modal-content hr {
+  border: none;
+  border-top: 1.2px solid #e0e4f7;
+  margin: 30px 0;
+}
+
+/* Buttons */
+.modal-content button {
+  font-weight: 700;
+  font-size: 1rem;
+  border-radius: 8px;
+  padding: 12px 28px;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 3px 6px rgb(26 115 232 / 0.4);
+  color: #fff;
+  background-color: #1a73e8;
+  margin-right: 14px;
+  min-width: 110px;
+}
+
+.modal-content button:hover:not(:disabled) {
+  background-color: #155ab6;
+  box-shadow: 0 5px 15px rgb(21 90 182 / 0.65);
+}
+
+.modal-content button:disabled,
+.modal-content button[disabled] {
+  background-color: #a9c5f8;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Cancel button */
+.modal-content button[type="button"] {
+  background-color: #f1f3f4;
+  color: #555;
+  box-shadow: none;
+  margin-right: 0;
+}
+
+.modal-content button[type="button"]:hover {
+  background-color: #e2e5e7;
+  color: #333;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .modal-content {
+    width: 90vw;
+    padding: 24px 28px;
+  }
+.modal-content h3 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  margin-bottom: 28px;
+  text-align: center;
+  color: #1a73e8; /* titre en bleu */
+  letter-spacing: 0.02em;
+}
+
+.modal-content h4 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a73e8; /* titre en bleu */
+  border-bottom: 2.5px solid #1a73e8;
+  padding-bottom: 6px;
+  margin-bottom: 22px;
+  margin-top: 36px;
+}
+
+  .modal-content button {
+    padding: 10px 22px;
+    min-width: 90px;
+    font-size: 0.95rem;
+  }
+}
+
+/* Scrollbar styling (optional, for better UX in modal) */
+.modal-content::-webkit-scrollbar {
+  width: 8px;
+}
+.modal-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+.modal-content::-webkit-scrollbar-thumb {
+  background: #a8b3f4;
+  border-radius: 10px;
+}
+.modal-content::-webkit-scrollbar-thumb:hover {
+  background: #758de8;
+}
+
+
+
+
+/* Éventuellement ajuster inputs/select pour largeur */
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select {
+  width: 100%;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  margin-bottom: 5px;
+}
+
+/* Boutons : espacement */
+button {
+  margin-right: 10px;
+  margin-top: 10px;
+}
+
+.error {
+  color: red;
+  font-size: 0.85em;
+  margin-top: 4px;
+}
+
+.menu a {
+  display: block;
+  margin: 15px 0;
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  border-radius: 20px;
+  padding: 10px 20px;
+  transition: 0.3s;
+}
+
+.menu a.active,
+.menu a:hover {
+  background-color: white;
+  color: #017a8b;
+}
+
+.main-content {
+  flex-grow: 1;
+  background: #f5f5f5;
+  padding: 30px;
+}
+
+h2 {
+  color: #007c91;
+  margin-bottom: 20px;
+}
+
+.filter-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.btn-add {
+  background-color: #0097b2;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-add:hover {
+  background-color: #007a8a;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid #e0e0e0;
+  text-align: left;
+}
+
+th {
+  background-color: #f0f0f0;
+}
+
+ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.btn-delete {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background-color: #c0392b;
+}
+
+.centered-cell {
+  text-align: center;
+}
+.pagination {
+  margin-top: 20px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.pagination button {
+  border: 1.5px solid #1a73e8;
+  background: white;
+  color: #1a73e8;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  font-size: 0.9rem;
+}
+
+.pagination button:hover:not(:disabled) {
+  background-color: #1a73e8;
+  color: white;
+}
+
+.pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.pagination button.active {
+  background-color: #1a73e8;
+  color: white;
+  cursor: default;
+}
+/* Conteneur des filtres */
+.filter-date-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+/* Labels */
+.filter-date-container label {
+  font-weight: 500;
+  margin-right: 5px;
+}
+
+/* Inputs date */
+.filter-date-container input[type="date"] {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.filter-date-container input[type="date"]:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0,123,255,0.3);
+  outline: none;
+}
+
+/* Bouton filtrer */
+.filter-date-container button {
+  padding: 6px 15px;
+  border: none;
+  border-radius: 6px;
+  background-color: #008767;
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.filter-date-container button:hover {
+  background-color: #FAF4B7;
+  transform: scale(1.05);
+}
+
+.filter-date-container button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}

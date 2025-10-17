@@ -1,0 +1,128 @@
+<div class="main-container">
+  <!-- Sidebar avec modules -->
+  <aside class="sidebar">
+    <div class="logo-container">
+      <img src="img/logoo.png" alt="Logo DecliTech" class="logo-img" />
+    </div>
+
+    <nav class="menu">
+      <a routerLink="/dashboardinstructeur" routerLinkActive="active"> Module</a>
+
+      <ul class="module-list">
+        <li *ngFor="let mod of modulesDisponibles"
+            [class.active]="selectedModule === mod.title"
+            (click)="filterByModule(mod)">
+          {{ mod.title }}
+        </li>
+      </ul>
+
+      <a (click)="logout()"> Déconnecter</a>
+    </nav>
+  </aside>
+
+  <!-- Contenu principal -->
+  <section class="content">
+    <h2 class="text-xl font-semibold mb-4 title-blue">Enfants</h2>
+
+    <!-- 🔍 Barre de filtre -->
+    <div class="filter-bar">
+      <div class="filter-left">
+        <!-- Filtre par titre -->
+        <select [(ngModel)]="selectedTitre">
+          <option value="">🏷️ Titre</option>
+          <option *ngFor="let titre of titresDisponibles" [value]="titre">{{ titre }}</option>
+        </select>
+
+        <!-- Filtre par CoBuild Space -->
+        <select [(ngModel)]="selectedSpace" (change)="onFilterChange()">
+          <option value="">🏢 CoBuild Space</option>
+          <option *ngFor="let space of spacesDisponibles" [value]="space.name">{{ space.name }}</option>
+        </select>
+      </div>
+
+      <div class="filter-right">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="🔍 Rechercher par nom..."
+          [(ngModel)]="searchTerm"
+        />
+      </div>
+    </div>
+
+    <!-- Loading indicator -->
+    <div *ngIf="isLoading" class="loading-container">
+      <p>Chargement des données...</p>
+    </div>
+
+    <!-- Error message -->
+    <div *ngIf="!isLoading && pupilData.length === 0 && totalElements === 0" class="error-container">
+      <p>Aucune donnée trouvée ou erreur de chargement.</p>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-wrapper" *ngIf="!isLoading && pupilData.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" (change)="toggleAllSelection()" /></th>
+            <th>Sexe</th>
+            <th>Enfant</th>
+            <th>Module</th>
+            <th>Titre</th>
+            <th>Classe</th>
+            <th>Code</th>
+            <th>Pseudo</th>
+            <th>MDP</th>
+            <th>CoBuild Space</th>
+            <th>Date dernière séance</th>
+            <th>CR suivi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let pupil of pupilData | paginate: { itemsPerPage: itemsPerPage, currentPage: currentPage, totalItems: totalElements }">
+            <td><input type="checkbox" /></td>
+
+            <!-- Sexe badge -->
+            <td>
+              <span [ngClass]="pupil.sexe === 'Masculin' ? 'badge blue' : 'badge pink'">
+                {{ pupil.sexe }}
+              </span>
+            </td>
+
+            <!-- Enfant name (read-only) -->
+            <td>{{ getEnfantName(pupil) }}</td>
+            <td>-</td> <!-- Module not available in PupilMonitoringData -->
+
+            <!-- Titre dropdown -->
+            <td>
+              <select [(ngModel)]="pupil.niveau" [ngClass]="getTitreClass(pupil.niveau)" class="editable-input" (change)="onTitreChange(pupil, $event)">
+                <option *ngFor="let titre of titresDisponibles" [value]="titre">{{ titre }}</option>
+              </select>
+            </td>
+
+            <td>{{ pupil.niveau }}</td> <!-- Classe same as titre for now -->
+            <td><input [(ngModel)]="pupil.classroom.name" class="editable-input" (change)="onClassroomNameChange(pupil, $event)" /></td>
+            <td>{{ pupil.pseudoLogin }}</td>
+            <td><input [(ngModel)]="pupil.classroom.password" class="editable-input" (change)="onClassroomPasswordChange(pupil, $event)" /></td>
+
+            <!-- CoBuild Space -->
+            <td>
+              <select [(ngModel)]="pupil.coBuildSpace" class="editable-input" (change)="onSpaceChange(pupil, $event)">
+                <option *ngFor="let space of spacesDisponibles" [value]="space.name">{{ space.name }}</option>
+              </select>
+            </td>
+
+            <!-- Date dernière séance -->
+            <td><input type="date" [ngModel]="formatDate(pupil.dateDerniereSeance)" class="editable-input" (ngModelChange)="onDateChange(pupil, $event)" /></td>
+
+            <!-- CR suivi -->
+            <td><textarea [(ngModel)]="pupil.followUpReport" class="editable-textarea" (change)="onFollowUpChange(pupil, $event)"></textarea></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <pagination-controls (pageChange)="currentPage = $event"></pagination-controls>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,9 @@
+  <div class="notification-badge-container" (click)="toggleNotifications()">
+      <i class="fas fa-bell notification-icon"></i>
+      <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+      
+      <!-- Dropdown des notifications -->
+      <div class="notification-dropdown" *ngIf="showNotifications" (click)="$event.stopPropagation()">
+        <app-notification-list></app-notification-list>
+      </div>
+    </div>

@@ -1,0 +1,331 @@
+/* ========================
+   Layout général
+======================== */
+.main-container {
+  display: flex;
+  height: 100vh;
+  font-family: "Segoe UI", sans-serif;
+  background: #f9fbfd;
+}
+
+/* ========================
+   Sidebar fixe
+======================== */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 220px;
+  background-color: #0097b2;
+  color: white;
+  padding: 20px;
+  min-height: 100vh;
+  z-index: 1000;
+}
+
+.logo-container {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.logo-img {
+  width: 100px;
+}
+
+.menu a {
+  display: block;
+  margin: 15px 0;
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  border-radius: 20px;
+  padding: 10px 20px;
+  transition: 0.3s;
+}
+
+.menu a.active,
+.menu a:hover {
+  background-color: white;
+  color: #017a8b;
+}
+
+/* ========================
+   Zone principale
+======================== */
+.content {
+  margin-left: 250px;
+  padding: 24px;
+  overflow-x: hidden;
+}
+
+/* ========================
+   Barre de filtres fixe
+======================== */
+.filter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background-color: #f9f9f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.filter-left,
+.filter-right {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-bar select,
+.search-input {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  min-width: 160px;
+  background-color: #fff;
+  transition: border-color 0.3s ease;
+}
+
+.filter-bar select:focus,
+.search-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+}
+
+.search-input {
+  width: 220px;
+}
+
+/* ========================
+   Table responsive
+======================== */
+.table-wrapper {
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.table-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  border-radius: 10px;
+  overflow: hidden;
+  min-width: 1200px;
+}
+
+th, td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid #e0e0e0;
+  white-space: nowrap;
+}
+
+th {
+  background-color: #f0f0f0;
+  font-weight: bold;
+}
+
+/* ========================
+   Inputs & zones modifiables
+======================== */
+.editable-input,
+.editable-textarea,
+input[type="date"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  background: #f9fafb;
+  transition: background 0.2s;
+}
+
+.editable-input:focus,
+.editable-textarea:focus,
+input[type="date"]:focus {
+  outline: none;
+  background: #eef2ff; /* léger highlight */
+}
+
+.editable-textarea {
+  height: 40px;
+  resize: vertical;
+}
+
+/* ========================
+   Badges de couleur (avec background)
+======================== */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Sexe */
+.badge.blue { background: #4a84e1; }   /* Masculin */
+.badge.pink { background: #df589b; }   /* Féminin */
+
+/* Titres */
+.badge.gray { background: #6b7280; }   /* Explorateur */
+.badge.green { background: #48993d; }  /* Architecte */
+.badge.blue2 { background: #264b99; }  /* Leader */
+.badge.yellow { background: #facc15; color: #000; } /* Innovateur */
+.badge.red { background: #c52424; }    /* Ambassadeur */
+
+
+
+/* ========================
+   Pagination
+======================== */
+.pagination {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.pagination button {
+  background-color: #fff;
+  border: 1px solid #0097B2;
+  color: #0097B2;
+  padding: 5px 12px;
+  margin: 0 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.pagination button.active,
+.pagination button:hover {
+  background-color: #0097B2;
+  color: #fff;
+}
+
+/* ========================
+   Titres
+======================== */
+.title-blue {
+  color: #0097B2;
+}
+
+
+/* Loading and error states */
+.loading-container, .error-container {
+  text-align: center;
+  padding: 40px;
+  font-size: 16px;
+  color: #666;
+}
+
+.error-container {
+  color: #dc3545;
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 8px;
+  margin: 20px 0;
+}
+
+/* Liens du menu */
+.menu a {
+  display: block;
+  margin: 12px 0;
+  padding: 10px 16px;
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  font-size: 15px;
+}
+
+.menu a.active,
+.menu a:hover {
+  background: rgba(255, 255, 255, 0.9);
+  color: #006d8a;
+  font-weight: 600;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* ========================
+   Liste des modules
+======================== */
+.module-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 20px 0;
+}
+
+.module-list li {
+  padding: 10px 14px;
+  margin: 6px 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.module-list li:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateX(5px);
+}
+
+.module-list li.active {
+  background: #fff;
+  color: #006d8a;
+  font-weight: 600;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Bouton Déconnecter */
+.menu a:last-child {
+  margin-top: auto;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.menu a:last-child:hover {
+  background: #e63946;
+  color: white;
+  border: 1px solid #e63946;
+}
+
+/* Responsive sidebar (mobile/tablette) */
+@media screen and (max-width: 768px) {
+  .sidebar {
+    width: 70px;
+    padding: 15px 10px;
+    align-items: center;
+  }
+
+  .menu a {
+    font-size: 0;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .menu a::before {
+    font-size: 20px;
+  }
+
+  .sidebar:hover {
+    width: 200px;
+  }
+}

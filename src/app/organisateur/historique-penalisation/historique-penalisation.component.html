@@ -1,0 +1,81 @@
+<div class="page-container">
+  <!-- Sidebar -->
+  <app-sidebar-organisateur (logoutEvent)="logout()"></app-sidebar-organisateur>
+
+  <!-- Contenu principal -->
+  <div class="main-content">
+    <h2>Historique des Pénalisations</h2>
+
+    <!-- 🔍 Barre de filtre -->
+    <div class="filter-bar">
+      <div class="filter-left">
+        <label>Du :</label>
+        <input type="date" [(ngModel)]="startDate" (change)="onFilterChange()" />
+        <label>Au :</label>
+        <input type="date" [(ngModel)]="endDate" (change)="onFilterChange()" />
+      </div>
+
+      <div class="filter-right">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="🔍 Rechercher un parent ou enfant..."
+          [(ngModel)]="searchTerm"
+          (input)="onFilterChange()"
+        />
+      </div>
+    </div>
+
+    <!-- Loading indicator -->
+    <div *ngIf="isLoading" class="loading-container">
+      <p>🔄 Chargement des données...</p>
+    </div>
+
+    <!-- Error message -->
+    <div *ngIf="error" class="error-container">
+      <p class="error-message">❌ {{ error }}</p>
+      <button (click)="loadHistorique()">Réessayer</button>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-wrapper" *ngIf="!isLoading && !error">
+      <table>
+        <thead>
+          <tr>
+            <th>Parent</th>
+            <th>Enfant</th>
+            <th>Téléphone</th>
+            <th>Date de pénalisation</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let h of historique" [class.inactive]="!h.active">
+            <td>{{ h.parentName }}</td>
+            <td>{{ h.childName }}</td>
+            <td>{{ h.phone }}</td>
+            <td>{{ h.sessionDate | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <span class="status-badge" [class.active]="h.active" [class.inactive]="!h.active">
+                {{ h.active ? 'Actif' : 'Inactif' }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="historique.length === 0">
+            <td colspan="5" class="no-data">Aucune pénalisation trouvée</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <app-pagination
+      *ngIf="paginationInfo && !isLoading && !error"
+      [currentPage]="paginationInfo.number"
+      [totalPages]="paginationInfo.totalPages"
+      [totalElements]="paginationInfo.totalElements"
+      [pageSize]="paginationInfo.size"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+  </div>
+</div>

@@ -1,0 +1,92 @@
+<div class="page-container">
+  <div class="sidebar">
+    <div class="logo-container">
+      <img src="img/logoo.png" alt="Logo DecliTech" class="logo-img" />
+    </div>
+    <nav class="menu">
+     <a routerLink="/dashboard" routerLinkActive="active">🏠 Accueil</a>
+      <a routerLink="/list-cobuildspaces" routerLinkActive="active">🏢 CoBuild Spaces</a>
+      <a routerLink="/list-users" routerLinkActive="active">👨‍💻 Utilisateurs</a>
+      <a routerLink="/list-modules" routerLinkActive="active">📦 Modules</a>
+      <a routerLink="/news" routerLinkActive="active">📦 News</a>
+      <a (click)="logout()">🔒 Déconnecter</a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <h2>Liste des Utilisateurs</h2>
+
+    <div class="filter-bar">
+      <div class="filter-left">
+        <select [(ngModel)]="selectedRole" (ngModelChange)="filterUsers()" class="filter-select">
+          <option value="">🧑‍💼 Rôle</option>
+          <option *ngFor="let r of uniqueRoles" [ngValue]="r">{{ r }}</option>
+        </select>
+
+        <select [(ngModel)]="selectedCobuild" (ngModelChange)="filterUsers()" class="filter-select">
+          <option value="">🏢 CoBuild Space</option>
+          <option *ngFor="let s of uniqueCobuildSpaces" [value]="s">{{ s }}</option>
+        </select>
+
+        <select [(ngModel)]="selectedActive" (ngModelChange)="filterUsers()" class="filter-select">
+          <option value="">📌 Statut Actif</option>
+          <option value="true">Actif</option>
+          <option value="false">Inactif</option>
+        </select>
+      </div>
+
+      <div class="filter-right">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="filterUsers()"
+          placeholder="🔍 Rechercher un utilisateur..."
+          class="filter-search-input"
+        />
+        <div class="actions-bar">
+          <button class="btn-add" (click)="goToAddUser()">➕ Ajouter un utilisateur</button>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Prénom</th>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Téléphone</th>
+          <th>Rôle</th>
+          <th>CoBuild Space</th>
+          <th>Actif</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of filteredUsers">
+          <td>{{ u.firstName }}</td>
+          <td>{{ u.lastName }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.phone }}</td>
+          <td>{{ u.role }}</td>
+          <td>{{ u.coBuildSpaceName }}</td>
+          <td>{{ u.active ? 'Activé' : 'Désactivé' }}</td>
+          <td>
+            <div class="btn-group">
+            <button class="btn-edit" (click)="router.navigate(['/edit-user', u.id])">✏️ Modifier</button>
+              <button class="btn-delete" (click)="deleteUser(u.id!)">🗑️ Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button *ngFor="let page of [].constructor(totalPages); let i = index"
+              (click)="changePage(i + 1)"
+              [class.active]="currentPage === i + 1">
+        {{ i + 1 }}
+      </button>
+    </div>
+  </div>
+</div>

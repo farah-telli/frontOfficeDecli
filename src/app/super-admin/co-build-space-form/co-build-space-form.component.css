@@ -1,0 +1,333 @@
+.page-container {
+  display: flex;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.sidebar {
+  width: 220px;
+  background-color: #0097b2;
+  color: white;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+.logo-container {
+  text-align: center;
+  margin-bottom: 0;
+  padding-bottom: 0;}
+
+.logo-img {
+  width: 200px !important;
+  height: 200px !important;
+  object-fit: contain;
+  margin-bottom: 2px; /* réduit fortement l'espace */
+  display: block;
+}
+
+.menu a {
+  display: block;
+  margin: 15px 0;
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  border-radius: 20px;
+  padding: 10px 20px;
+  transition: 0.3s;
+}
+
+.menu a.active,
+.menu a:hover {
+  background-color: white;
+  color: #017a8b;
+}
+
+.main-content {
+  flex-grow: 1;
+  background: #f5f5f5;
+  padding: 30px;
+}
+
+h2 {
+  color: #007c91;
+  margin-bottom: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+th {
+  background-color: #f0f0f0;
+}
+.add-user-form {
+  margin-bottom: 20px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background-color: #f9f9f9;
+}
+
+.add-user-form input,
+.add-user-form select {
+  margin-right: 10px;
+  margin-bottom: 10px;
+  padding: 5px;
+}
+
+.add-user-form button {
+  padding: 6px 12px;
+  background-color: #2196f3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.add-user-form button:hover {
+  background-color: #1976d2;
+}
+.btn-add {
+  background-color: #4caf50;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+.btn-edit {
+  background-color: #007c91;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+.btn-delete {
+  background-color: #D714C3;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+.btn-add:hover {
+  background-color: #45a049;
+}
+
+.badge {
+  background-color: #ff00cc;
+}
+.badge {
+  color: white;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  display: inline-block;
+  min-width: 50px;
+  text-align: center;
+}
+.tranche-1316 {
+  background-color: #D714C3;
+}
+.tranche-0812 {
+  background-color: #1492D7;
+}
+
+button.jour,
+button.heure {
+  border: none;
+  border-radius: 10px;
+  margin-right: 5px;
+  padding: 5px 10px;
+  font-weight: bold;
+}
+
+button.jour {
+  background-color: #f1faff;
+  color: #007c91;
+}
+
+button.heure {
+  background-color: #f1f1f1;
+  color: #000;
+}
+
+.filter-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  background-color: #f9f9f9;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.filter-left,
+.filter-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.filter-select {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.filter-search-input {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  width: 200px;
+}
+
+.status-confirmed {
+  color: green;
+  font-weight: bold;
+}
+
+.status-canceled {
+  color: red;
+  font-weight: bold;
+}
+
+.pagination {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.pagination button {
+  margin: 0 4px;
+  padding: 6px 12px;
+  border: none;
+  background-color: #e0e0e0;
+  cursor: pointer;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.pagination button.active {
+  background-color: #1976d2;
+  color: white;
+}
+.form-container {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: center;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cobuildspace-form {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 25px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  font-family: Arial, sans-serif;
+}
+
+.cobuildspace-form .form-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 15px;
+}
+
+.cobuildspace-form label {
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.cobuildspace-form input,
+.cobuildspace-form select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.cobuildspace-form input:focus,
+.cobuildspace-form select:focus {
+  border-color: #4caf50;
+  outline: none;
+}
+
+.cobuildspace-form .form-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.cobuildspace-form .btn-submit {
+  background-color: #4caf50;
+  color: white;
+  padding: 10px 25px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.cobuildspace-form .btn-submit:hover {
+  background-color: #45a049;
+}
+
+.cobuildspace-form .btn-cancel {
+  background-color: #ccc;
+  color: #333;
+  padding: 10px 25px;
+  border-radius: 5px;
+  text-decoration: none;
+  text-align: center;
+}
+
+.cobuildspace-form .btn-cancel:hover {
+  background-color: #b3b3b3;
+}
+.alert-success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+  padding: 10px 15px;
+  border-radius: 5px;
+  margin-bottom: 15px;
+  text-align: center;
+  font-weight: bold;
+  transition: opacity 0.5s ease-in-out;
+}

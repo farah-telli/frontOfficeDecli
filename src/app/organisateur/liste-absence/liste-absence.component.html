@@ -1,0 +1,163 @@
+<div class="page-container">
+  <!-- Sidebar -->
+  <app-sidebar-organisateur (logoutEvent)="logout()"></app-sidebar-organisateur>
+
+  <!-- Contenu principal -->
+  <div class="main-content">
+    <h2>Liste des Absences</h2>
+
+    <!-- 🔍 Dynamic Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-left">
+        <!-- Multi-select Space Filter -->
+        <div class="filter-dropdown">
+          <label>🏢 Espaces CoBuild:</label>
+          <div class="dropdown-container">
+            <div class="selected-options">
+              <span *ngFor="let spaceId of selectedSpaceIds" class="selected-tag">
+                {{ getSpaceName(spaceId) }}
+                <button (click)="removeSpaceFilter(spaceId)">×</button>
+              </span>
+            </div>
+            <select (change)="onSpaceSelectionChange($event)">
+              <option value="">+ Ajouter un espace</option>
+              <option *ngFor="let space of availableSpaces" [value]="space.spaceId">
+                {{ space.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Multi-select Module Filter -->
+        <div class="filter-dropdown">
+          <label>🏷️ Modules:</label>
+          <div class="dropdown-container">
+            <div class="selected-options">
+              <span *ngFor="let moduleId of selectedModuleIds" class="selected-tag">
+                {{ getModuleTitle(moduleId) }}
+                <button (click)="removeModuleFilter(moduleId)">×</button>
+              </span>
+            </div>
+            <select (change)="onModuleSelectionChange($event)">
+              <option value="">+ Ajouter un module</option>
+              <option *ngFor="let module of availableModules" [value]="module.id">
+                {{ module.title }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Date Filters -->
+        <div class="date-filters">
+          <label>Du :</label>
+          <input type="date" [(ngModel)]="startDate" (change)="applyFilters()" />
+          <label>Au :</label>
+          <input type="date" [(ngModel)]="endDate" (change)="applyFilters()" />
+        </div>
+      </div>
+
+      <div class="filter-right">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="🔍 Rechercher..."
+          [(ngModel)]="searchTerm"
+          (input)="applyFilters()"
+        />
+
+        <!-- Clear Filters Button -->
+        <button
+          *ngIf="hasActiveFilters()"
+          class="btn-clear"
+          (click)="clearFilters()"
+          title="Effacer tous les filtres">
+          🗑️ Effacer ({{ getActiveFilterCount() }})
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Filters Display -->
+    <div *ngIf="hasActiveFilters()" class="active-filters">
+      <h4>🔍 Filtres actifs:</h4>
+      <div class="filter-tags">
+        <span *ngFor="let spaceId of selectedSpaceIds" class="filter-tag space">
+          🏢 {{ getSpaceName(spaceId) }}
+          <button (click)="removeSpaceFilter(spaceId)">×</button>
+        </span>
+        <span *ngFor="let moduleId of selectedModuleIds" class="filter-tag module">
+          🏷️ {{ getModuleTitle(moduleId) }}
+          <button (click)="removeModuleFilter(moduleId)">×</button>
+        </span>
+      </div>
+    </div>
+
+    <!-- Loading indicator -->
+    <div *ngIf="isLoading" class="loading-container">
+      <p>🔄 Chargement des absences...</p>
+    </div>
+
+    <!-- Error message -->
+    <div *ngIf="error" class="error-container">
+      <p class="error-message">❌ {{ error }}</p>
+      <button (click)="loadAbsences()">Réessayer</button>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-wrapper" *ngIf="!isLoading && !error">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" (change)="toggleAllSelection($event)" /></th>
+            <th>Enfant</th>
+            <th>Parent</th>
+            <th>Téléphone</th>
+            <th>Module</th>
+            <th>Cobuild Space</th>
+            <th>Tranche</th>
+            <th>Date</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of filteredAbsences()">
+            <td><input type="checkbox" [(ngModel)]="a.selected" /></td>
+            <td>{{ a.childName }}</td>
+            <td>{{ a.parentName }}</td>
+            <td>{{ a.parentPhone }}</td>
+            <td>{{ a.moduleName }}</td>
+            <td>{{ a.cobuildSpaceName }}</td>
+
+            <td>
+              <span class="badge" [ngClass]="{
+                'tranche-1316': a.sessionTime.includes('13'),
+                'tranche-0812': a.sessionTime.includes('08') || a.sessionTime.includes('09')
+              }">
+                {{ getTrancheFromTime(a.sessionTime) }}
+              </span>
+            </td>
+
+            <td>
+              <button class="jour absence">{{ a.sessionDate | date:'dd/MM/yyyy' }}</button>
+            </td>
+
+            <!-- ✅ Statut coloré -->
+            <td>
+              <span class="status-badge" [ngClass]="{
+                'status-reserve': a.status === 'Réservé',
+                'status-annule': a.status === 'Annulé',
+                'status-present': a.status === 'Présent',
+                'status-absence': a.status === 'Absence',
+                'status-penalise': a.status === 'Pénalisé'
+              }">
+                {{ a.status }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="filteredAbsences().length === 0">
+            <td colspan="9" class="no-data">Aucune absence trouvée</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

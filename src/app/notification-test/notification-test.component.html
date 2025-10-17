@@ -1,0 +1,121 @@
+<div class="test-container">
+      <h2>🧪 Tests Notifications Socket.IO</h2>
+      
+      <!-- Status de connexion -->
+      <div class="status-section">
+        <h3>📡 Status de connexion</h3>
+        <div class="status-item">
+          <span class="label">Backend API:</span>
+          <span [class]="'status ' + (backendStatus ? 'online' : 'offline')">
+            {{ backendStatus ? '🟢 Online' : '🔴 Offline' }}
+          </span>
+          <button (click)="testBackend()">Tester</button>
+        </div>
+        
+        <div class="status-item">
+          <span class="label">Socket.IO:</span>
+          <span [class]="'status ' + (socketStatus ? 'online' : 'offline')">
+            {{ socketStatus ? '🟢 Connecté' : '🔴 Déconnecté' }}
+          </span>
+          <button (click)="testSocket()">Tester</button>
+        </div>
+        
+        <div class="status-item">
+          <span class="label">Notifications non lues:</span>
+          <span class="badge">{{ unreadCount }}</span>
+        </div>
+      </div>
+
+      <!-- Tests de base -->
+      <div class="test-section">
+        <h3>🔬 Tests de base</h3>
+        
+        <div class="test-item">
+          <h4>1. Test de connexion Socket.IO</h4>
+          <button (click)="initializeSocket()" [disabled]="socketStatus">
+            Initialiser Socket.IO
+          </button>
+          <button (click)="disconnectSocket()" [disabled]="!socketStatus">
+            Déconnecter
+          </button>
+        </div>
+
+        <div class="test-item">
+          <h4>2. Test d'envoi de notification</h4>
+          <div class="form-row">
+            <input [(ngModel)]="testTitle" placeholder="Titre de la notification" />
+            <input [(ngModel)]="testMessage" placeholder="Message de test" />
+            <select [(ngModel)]="testType">
+              <option value="NEWS">News</option>
+              <option value="CANCELLATION">Annulation</option>
+              <option value="FEEDBACK">Feedback</option>
+              <option value="RESERVATION">Réservation</option>
+            </select>
+            <button (click)="sendCustomNotification()">Envoyer</button>
+          </div>
+        </div>
+
+        <div class="test-item">
+          <h4>3. Tests prédéfinis</h4>
+          <div class="button-group">
+            <button (click)="sendTestNotification('NEWS')">📰 Test News</button>
+            <button (click)="sendTestNotification('CANCELLATION')">❌ Test Annulation</button>
+            <button (click)="sendTestNotification('FEEDBACK')">💬 Test Feedback</button>
+            <button (click)="sendTestNotification('RESERVATION')">📅 Test Réservation</button>
+          </div>
+        </div>
+
+        <div class="test-item">
+          <h4>4. Test de performance</h4>
+          <div class="form-row">
+            <input type="number" [(ngModel)]="bulkCount" placeholder="Nombre" min="1" max="50" />
+            <button (click)="sendBulkNotifications()" [disabled]="isSendingBulk">
+              {{ isSendingBulk ? 'Envoi...' : 'Envoyer en masse' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logs en temps réel -->
+      <div class="logs-section">
+        <h3>📝 Logs en temps réel</h3>
+        <div class="log-controls">
+          <button (click)="clearLogs()">Effacer logs</button>
+          <button (click)="toggleAutoScroll()">
+            {{ autoScroll ? 'Désactiver' : 'Activer' }} auto-scroll
+          </button>
+        </div>
+        <div class="logs-container" #logsContainer>
+          <div *ngFor="let log of logs; trackBy: trackByLogId" 
+               [class]="'log-entry ' + log.type">
+            <span class="timestamp">{{ log.timestamp | date:'HH:mm:ss.SSS' }}</span>
+            <span class="log-type">{{ log.type.toUpperCase() }}</span>
+            <span class="log-message">{{ log.message }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistiques -->
+      <div class="stats-section">
+        <h3>📊 Statistiques</h3>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-value">{{ stats.sent }}</span>
+            <span class="stat-label">Envoyées</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{{ stats.received }}</span>
+            <span class="stat-label">Reçues</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{{ stats.errors }}</span>
+            <span class="stat-label">Erreurs</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{{ getAverageResponseTime() }}ms</span>
+            <span class="stat-label">Temps moyen</span>
+          </div>
+        </div>
+        <button (click)="resetStats()">Réinitialiser</button>
+      </div>
+    </div>

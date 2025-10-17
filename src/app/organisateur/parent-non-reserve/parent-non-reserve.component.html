@@ -1,0 +1,62 @@
+<div class="page-container">
+  <!-- Sidebar organisateur -->
+  <app-sidebar-organisateur (logoutEvent)="logout()"></app-sidebar-organisateur>
+
+  <!-- Contenu principal -->
+  <div class="main-content">
+    <h2>Liste des Parents (Pas de Réservation)</h2>
+
+    <!-- 🔍 Barre de filtre -->
+    <div class="filter-bar">
+      <div class="filter-left">
+        <label>Du :</label>
+        <input type="date" [(ngModel)]="startDate" />
+        <label>Au :</label>
+        <input type="date" [(ngModel)]="endDate" />
+      </div>
+
+      <div class="filter-right">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="🔍 Rechercher un parent..."
+          [(ngModel)]="searchTerm"
+        />
+      </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" (change)="toggleAllSelection($event)" /></th>
+            <th>Parent</th>
+            <th>CIN</th>
+            <th>Email</th>
+            <th>Enfant</th>
+            <th>Téléphone</th>
+            <th>Date d'inscription</th>
+            <th>Date d'expiration</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of filteredParents(); let i = index">
+            <td><input type="checkbox" [(ngModel)]="p.selected" /></td>
+            <td>{{ p.parentName }}</td>
+            <td>{{ p.cin }}</td>
+            <td>{{ p.email }}</td>
+            <td>{{ p.childName }}</td>
+            <td>{{ p.phone }}</td>
+            <td><button class="jour">{{ p.inscriptionDate | date:'dd/MM/yyyy' }}</button></td>
+            <td><button class="jour">{{ p.expirationDate | date:'dd/MM/yyyy' }}</button></td>
+            <td>
+              <span class="status-badge status-absence">{{ p.status }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

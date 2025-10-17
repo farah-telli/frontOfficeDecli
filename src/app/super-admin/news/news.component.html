@@ -1,0 +1,81 @@
+<div class="page-container">
+  <div class="sidebar">
+    <div class="logo-container">
+      <img src="img/logoo.png" alt="Logo DecliTech" class="logo-img" />
+    </div>
+    <nav class="menu">
+      <a routerLink="/dashboard" routerLinkActive="active">🏠 Accueil</a>
+      <a routerLink="/list-cobuildspaces" routerLinkActive="active">🏢 CoBuild Spaces</a>
+      <a routerLink="/list-users" routerLinkActive="active">👨‍💻 Utilisateurs</a>
+      <a routerLink="/list-modules" routerLinkActive="active">📦 Modules</a>
+      <a routerLink="/news" routerLinkActive="active">📰 News</a>
+      <a (click)="logout()">🔒 Déconnecter</a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <h2>Liste des News</h2>
+
+    <div class="filter-bar">
+      <div class="filter-left">
+        <select [(ngModel)]="selectedType" (ngModelChange)="filterNews()" class="filter-select">
+          <option value="">📌 Type</option>
+          <option *ngFor="let t of uniqueTypes" [value]="t">{{ t }}</option>
+        </select>
+      </div>
+
+      <div class="filter-right">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="filterNews()"
+          placeholder="🔍 Rechercher une news..."
+          class="filter-search-input"
+        />
+        <div class="actions-bar">
+          <button class="btn-add" (click)="goToAddNews()">➕ Ajouter une news</button>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Titre</th>
+          <th>Type</th>
+          <th>Image</th>
+          <th>Contenu</th>
+          <th>Publié le</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let n of filteredNews">
+          <td>{{ n.title }}</td>
+          <td>{{ n.type }}</td>
+          <td>
+          <img *ngIf="n.imageUrl" [src]="'http://localhost:4300' + n.imageUrl" alt="News Image" class="news-img">
+        </td>
+
+
+          <td>{{ n.content | slice:0:100 }}...</td>
+          <td>{{ n.createdAt | date:'short' }}</td>
+          <td>
+            <div class="btn-group">
+              <button class="btn-edit" (click)="editNews(n)">✏️ Modifier</button> 
+              <button class="btn-delete" (click)="deleteNews(n.id!)">🗑️ Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button *ngFor="let page of [].constructor(totalPages); let i = index"
+              (click)="changePage(i + 1)"
+              [class.active]="currentPage === i + 1">
+        {{ i + 1 }}
+      </button>
+    </div>
+  </div>
+</div>

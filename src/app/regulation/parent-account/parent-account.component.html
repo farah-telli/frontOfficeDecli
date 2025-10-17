@@ -1,0 +1,85 @@
+<div class="page-container">
+
+  <div class="sidebar">
+    <div class="logo-container">
+      <img src="img/logoo.png" alt="Logo DecliTech" class="logo-img" />
+    </div>
+    <nav class="menu">
+      <a class="active" routerLink="/dashboard-regulation">Dashboard</a>
+      <a routerLink="/parent">Parents</a>
+      <a routerLink="/team-regulation">Parents et enfants</a>
+      <a routerLink="/">Notion</a>
+      <a (click)="logout()">🔒 Déconnecter</a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <h2>Activation / Désactivation des Comptes Parents</h2>
+
+    <div class="filter-bar"  style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+    
+
+
+  <div class="filter-date-container">
+    <label>Du :</label>
+    <input type="date" [(ngModel)]="startDate">
+
+    <label>Au :</label>
+    <input type="date" [(ngModel)]="endDate">
+
+    <button (click)="filterByDate()">Filtrer</button>
+    </div>
+    <div class="filter-right">
+        <input type="text" [(ngModel)]="searchTerm" class="filter-search-input"
+               (ngModelChange)="onSearchChange()" placeholder="🔍 Rechercher..." />
+      </div>
+</div>
+
+
+    <table>
+      <thead>
+        <tr>
+          <th><input type="checkbox" /></th>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Téléphone</th>
+          <th>Date inscription</th>
+          <th>Statut</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let parent of paginatedParents; trackBy: trackByParentId">
+          <td><input type="checkbox" /></td>
+          <td>{{ parent.firstName }} {{ parent.lastName }}</td>
+          <td>{{ parent.email }}</td>
+          <td>{{ parent.phone }}</td>
+          <td>{{ parent.registrationDate | date: 'dd/MM/yyyy' }}</td>
+            <td>
+        <span [class.enabled]="parent.active" [class.disabled]="!parent.active">
+            {{ parent.active ? 'Activé' : 'Désactivé' }}
+        </span>
+        </td>
+        <td>
+        <button type="button" class="btn-add"
+                [ngClass]="parent.active ? 'btn-disable' : 'btn-enable'"
+                (click)="toggleParentStatus(parent)">
+            {{ parent.active ? 'Désactiver' : 'Activer' }}
+        </button>
+        </td>
+
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="goPrev()" [disabled]="currentPage === 1">Précédent</button>
+      <button *ngFor="let page of [].constructor(totalPages); let i = index"
+              (click)="goToPage(i + 1)"
+              [class.active]="currentPage === i + 1">
+        {{ i + 1 }}
+      </button>
+      <button (click)="goNext()" [disabled]="currentPage === totalPages">Suivant</button>
+    </div>
+  </div>
+</div>

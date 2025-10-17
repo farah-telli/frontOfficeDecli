@@ -1,0 +1,72 @@
+<div class="page-container">
+  <div class="sidebar">
+    <div class="logo-container">
+      <img src="img/logoo.png" alt="Logo DecliTech" class="logo-img" />
+    </div>
+    <nav class="menu">
+      <a routerLink="/dashboard" routerLinkActive="active">🏠 Accueil</a>
+      <a routerLink="/list-cobuildspaces" routerLinkActive="active">🏢 CoBuild Spaces</a>
+      <a routerLink="/list-users" routerLinkActive="active">👨‍💻 Utilisateurs</a>
+      <a routerLink="/list-modules" routerLinkActive="active">📦 Modules</a>
+      <a routerLink="/news" routerLinkActive="active">📦 News</a>
+      <a (click)="logout()">🔒 Déconnecter</a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <h2>Liste des CoBuild Spaces</h2>
+
+    <div class="filter-bar">
+      <div class="filter-left">
+        <select [(ngModel)]="selectedActive" (ngModelChange)="filterSpaces()" class="filter-select">
+          <option value="">📌 Statut</option>
+          <option value="true">Activé</option>
+          <option value="false">Désactivé</option>
+        </select>
+      </div>
+
+      <div class="filter-right">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="filterSpaces()"
+          placeholder="🔍 Rechercher un espace..."
+          class="filter-search-input"
+        />
+        <button class="btn-add" (click)="goToAddSpace()">➕ Ajouter un CoBuild Space</button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Adresse</th>
+          <th>Actif</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let space of paginatedSpaces">
+          <td>{{ space.name }}</td>
+          <td>{{ space.address }}</td>
+          <td>{{ space.actif ? 'Activé' : 'Désactivé' }}</td>
+          <td>
+            <div class="btn-group">
+              <button class="btn-edit" (click)="editSpace(space)">✏️ Modifier</button>
+              <button class="btn-delete" (click)="deleteSpace(space.spaceId)">🗑️ Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <button *ngFor="let page of [].constructor(totalPages); let i = index"
+              (click)="changePage(i + 1)"
+              [class.active]="currentPage === i + 1">
+        {{ i + 1 }}
+      </button>
+    </div>
+  </div>
+</div>

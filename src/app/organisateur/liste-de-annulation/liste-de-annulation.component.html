@@ -1,0 +1,93 @@
+<div class="page-container">
+  <app-sidebar-organisateur (logoutEvent)="logout()"></app-sidebar-organisateur>
+
+  <div class="main-content">
+    <h2> Liste des Annulations</h2>
+
+    <!-- 🔍 Barre de filtre -->
+    <div class="filter-bar">
+      <div class="filter-left">
+        <select [(ngModel)]="selectedCoBuildSpace" (change)="onFilterChange()">
+          <option value="">🏢 CoBuild Space</option>
+          <option *ngFor="let space of uniqueCoBuildSpaces" [value]="space">{{ space }}</option>
+        </select>
+
+        <select [(ngModel)]="selectedTitre" (change)="onFilterChange()">
+          <option value="">🏷️ Module</option>
+          <option *ngFor="let titre of uniqueTitres" [value]="titre">{{ titre }}</option>
+        </select>
+
+        <label>Du :</label>
+        <input type="date" [(ngModel)]="startDate" (change)="onFilterChange()" />
+        <label>Au :</label>
+        <input type="date" [(ngModel)]="endDate" (change)="onFilterChange()" />
+      </div>
+
+      <div class="filter-right">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="🔍 Rechercher un enfant..."
+          [(ngModel)]="searchTerm"
+          (input)="onFilterChange()"
+        />
+      </div>
+    </div>
+
+    <!-- ⚙️ Loader -->
+    <div *ngIf="isLoading" class="loader">Chargement des données...</div>
+    <div *ngIf="error" class="error">{{ error }}</div>
+
+    <!-- Tableau -->
+    <div class="table-wrapper" *ngIf="!isLoading && !error">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" (change)="toggleAllSelection($event)" /></th>
+            <th> Enfant</th>
+            <th> Parent</th>
+            <th>Téléphone</th>
+            <th> Module</th>
+            <th> CoBuild Space</th>
+            <th> Tranche</th>
+            <th> Date</th>
+            <th> Statut</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let r of filteredAnnulations()">
+            <td><input type="checkbox" [(ngModel)]="r['selected']" /></td>
+            <td>{{ r.childName }}</td>
+            <td>{{ r.parentName }}</td>
+            <td>{{ r['phone'] || '—' }}</td>
+            <td class="module-name">{{ r.moduleName }}</td>
+            <td>{{ r.cobuildSpaceName }}</td>
+            <td>
+               <span class="badge"
+                [ngClass]="{
+                  'tranche-0812': getTrancheFromTime(r.sessionTime) === '08-12',
+                  'tranche-1316': getTrancheFromTime(r.sessionTime) === '13-16'
+                }">
+                {{ getTrancheFromTime(r.sessionTime) }}
+              </span>
+            </td>
+            <td>
+              <button class="badge-date">{{ r.sessionDate | date:'dd/MM/yyyy' }}</button>
+            </td>
+            <td>
+              <span class="status-badge status-annule ">
+                 {{ r.status }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Si aucune annulation -->
+    <div *ngIf="!isLoading && filteredAnnulations().length === 0" class="no-data">
+      ❌ Aucune réservation annulée trouvée.
+    </div>
+  </div>
+</div>

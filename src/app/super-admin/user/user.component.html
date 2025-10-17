@@ -1,0 +1,78 @@
+<div class="page-container">
+
+  <div class="sidebar">
+    <div class="logo-container">
+      <img src="img/logoo.png" alt="Logo DecliTech" class="logo-img" />
+    </div>
+    <nav class="menu">
+     <a routerLink="/dashboard" routerLinkActive="active">🏠 Accueil</a>
+      <a routerLink="/list-cobuildspaces" routerLinkActive="active">🏢 CoBuild Spaces</a>
+      <a routerLink="/list-users" routerLinkActive="active">👨‍💻 Utilisateurs</a>
+      <a routerLink="/list-modules" routerLinkActive="active">📦 Modules</a>
+      <a routerLink="/news" routerLinkActive="active">📦 News</a>
+      <a (click)="logout()">🔒 Déconnecter</a>
+    </nav>
+  </div>
+
+  <div class="add-user-container">
+    <h2 class="form-title">{{ isEdit ? 'Modifier' : 'Ajouter' }} un utilisateur</h2>
+
+    <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form">
+
+      <div class="form-row">
+        <label for="firstName">Prénom</label>
+        <input id="firstName" formControlName="firstName" type="text" placeholder="Prénom" required />
+      </div>
+
+      <div class="form-row">
+        <label for="lastName">Nom</label>
+        <input id="lastName" formControlName="lastName" type="text" placeholder="Nom" required />
+      </div>
+
+      <div class="form-row">
+        <label for="email">Email</label>
+        <input id="email" formControlName="email" type="email" placeholder="Email" />
+      </div>
+
+      <div class="form-row">
+        <label>Mot de passe</label>
+        <input formControlName="password" type="password" placeholder="Mot de passe" [required]="!isEdit"/>
+      </div>
+
+      <div class="form-row">
+        <label for="phone">Téléphone</label>
+        <input id="phone" formControlName="phone" type="text" placeholder="Téléphone" />
+      </div>
+
+      <div class="form-row">
+        <label for="role">Rôle</label>
+        <select id="role" formControlName="role" required>
+          <option value="">Sélectionner un rôle</option>
+          <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label for="coBuildSpace">CoBuild Space</label>
+        <select id="coBuildSpace" formControlName="coBuildSpaceName">
+          <option value="">🏢 Sélectionner un CoBuild Space</option>
+          <option *ngFor="let s of uniqueCobuildSpaces" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label for="status">Statut</label>
+        <select id="status" formControlName="active">
+            <option [ngValue]="true">Activé</option>
+            <option [ngValue]="false">Désactivé</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-submit">{{ isEdit ? 'Mettre à jour' : 'Ajouter' }}</button>
+        <button type="button" class="btn-cancel" (click)="onCancel()">Annuler</button>
+      </div>
+
+    </form>
+  </div>
+</div>

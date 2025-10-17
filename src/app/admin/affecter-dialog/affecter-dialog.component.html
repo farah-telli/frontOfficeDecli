@@ -1,0 +1,67 @@
+<div class="dialog-container">
+  <mat-horizontal-stepper [linear]="isLinear" #stepper>
+    <mat-step [stepControl]="firstFormGroup" label="Module">
+      <form [formGroup]="firstFormGroup">
+        <h3>Sélectionnez un module</h3>
+        <div class="chips-container">
+          <span
+            *ngFor="let mod of modules"
+            (click)="selectModule(mod.id)"
+            [class.selected]="selectedModuleId === mod.id"
+            class="chip"
+          >
+            {{ mod.title }}
+          </span>
+        </div>
+        <div class="actions">
+          <button mat-button matStepperNext [disabled]="!firstFormGroup.valid">Suivant →</button>
+        </div>
+      </form>
+    </mat-step>
+
+    <mat-step [stepControl]="secondFormGroup" label="Cobuild Space">
+      <form [formGroup]="secondFormGroup">
+        <h3>Sélectionnez un espace</h3>
+        <div class="chips-container">
+          <span
+            *ngFor="let s of spaces"
+            (click)="selectSpace(s.spaceId)"
+            [class.selected]="selectedSpaceId === s.spaceId"
+            class="chip"
+          >
+            {{ s.name }}
+          </span>
+        </div>
+        <div class="actions">
+          <button mat-button matStepperPrevious>← Précédent</button>
+          <button mat-button matStepperNext [disabled]="!secondFormGroup.valid">Suivant →</button>
+        </div>
+      </form>
+    </mat-step>
+
+    <mat-step label="Jour">
+      <h3>Sélectionnez un jour</h3>
+      <div class="chips-container">
+        <span
+          *ngFor="let d of days"
+          (click)="selectDay(d)"
+          [class.selected]="selectedDay === d"
+          class="chip"
+        >
+          {{ d }}
+        </span>
+      </div>
+      <div class="actions">
+        <button mat-button matStepperPrevious>← Précédent</button>
+        <button
+          mat-button
+          color="primary"
+          (click)="assignModule()"
+          [disabled]="!selectedDay"
+        >
+          Affecter
+        </button>
+      </div>
+    </mat-step>
+  </mat-horizontal-stepper>
+</div>

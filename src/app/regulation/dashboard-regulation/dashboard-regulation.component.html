@@ -1,0 +1,25 @@
+<div class="page-container">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo-container">
+      <img src="img/logoo.png" alt="Logo DecliTech" class="logo-img" />
+    </div>
+    <nav class="menu">
+      <a class="active" routerLink="/dashboard-regulation">Dashboard</a>
+      <a routerLink="/parent">Parents</a>
+      <a routerLink="/team-regulation">Parents et enfants</a>
+      <a routerLink="/">Notion</a>
+      <a (click)="logout()">🔒 Déconnecter</a>
+    </nav>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="main-content">
+    <h2>📊 Tableau de bord Power BI</h2>
+
+    <div class="powerbi-container">
+   <iframe title="admin" width="1140" height="541.25" src="https://app.powerbi.com/reportEmbed?reportId=3e136a95-9a37-4973-adad-c7c46d360ec3&autoAuth=true&ctid=604f1a96-cbe8-43f8-abbf-f8eaf5d85730" frameborder="0" allowFullScreen="true"></iframe>
+    </div>
+  </div>
+</div>
